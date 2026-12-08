@@ -68,7 +68,9 @@ export function expModal(existing?: Experience | null, prefill?: Partial<Experie
       g<HTMLSelectElement>('xc').value = x.cat;
       g<HTMLSelectElement>('xp').value = x.placeId || '';
       const lab = () => {
-        g('xdl').textContent = g<HTMLSelectElement>('xc').value === 'Disc golf' ? 'Score (e.g. -4 or 54)' : 'Details';
+        const cat = g<HTMLSelectElement>('xc').value;
+        g('xdl').textContent = cat === 'Disc golf' ? 'Score (e.g. -4 or 54)' : cat === 'Food' ? 'Where' : 'Details';
+        g('xs').placeholder = cat === 'Food' ? "Restaurant, stall, a friend's house" : 'Score, distance, price, anything short';
       };
       lab();
       g('xc').onchange = lab;

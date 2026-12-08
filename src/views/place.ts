@@ -15,6 +15,8 @@ import { $ } from '../utils/dom';
 import { days, fmtDate, overall, uid } from '../utils/format';
 import { bucketControls } from './bucket';
 import { expModal } from './log';
+import { foodSection } from './food';
+import { isFood } from '../state/food';
 import { placeModal } from './places';
 import { tripModal } from './trips';
 import { cleanLink, LINK_ERROR, linkLabel, safeHref } from '../utils/links';
@@ -36,7 +38,7 @@ export function renderPlacePage(id: string) {
     return;
   }
   const visits = visitsOf(p.id).sort(byDateDesc);
-  const exps = S.exps.filter((x) => x.placeId === p.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const exps = S.exps.filter((x) => x.placeId === p.id && !isFood(x)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const trips = S.trips.filter((t) => (t.placeIds || []).includes(p.id) || visits.some((v) => v.tripId === t.id)).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   // Every photo album linked to this place, from its visits and its trips (one entry per link).
   const albums: { href: string; title: string; service: string }[] = [];
@@ -85,6 +87,7 @@ export function renderPlacePage(id: string) {
                 upsert('places', p);
               }}> On my wishlist (want to go)</label>${p.wishlist ? html`<div class="lbl" style="margin-top:12px">Bucket list</div>${bucketControls(p)}` : nothing}`
       }</div>
+      ${foodSection(p)}
       ${albums.length
         ? html`<div class="sec"><h3>Photo albums</h3>${albums.map(
             (a) => html`<a class="album" href=${a.href} target="_blank" rel="noopener noreferrer">${ICONS.photos}<span class="grow"><span class="at">${a.title}</span><span class="svc">${a.service}</span></span><span class="go">Open ↗</span></a>`,

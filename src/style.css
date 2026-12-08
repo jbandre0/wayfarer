@@ -258,6 +258,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .phead .grow{flex:1;min-width:0}
 .phead h2{font-size:34px;line-height:1.1}
 .phead .s{color:var(--ink-2);font-family:var(--italic);font-style:italic;font-size:16px;margin-top:2px}
+.localstar{color:var(--brass-d)}
 .vrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px dotted rgba(91,70,48,.45);cursor:pointer}
 .sec h3+.vrow{border-top:0}
 .vrow:hover .grow>div:first-child{color:var(--seal)}

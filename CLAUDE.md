@@ -143,6 +143,12 @@ first sync (8 s at most) and stands aside while `#modal` is open, so it never co
 Steps are in `STEPS`; their targets are `data-tour` attributes or ids. If you move or rename one of those buttons, update
 the step (a step whose target is missing just shows a centred box).
 
+## Food tried
+A dish is an `Experience` with `cat: 'Food'`, not a new table: title = the dish, `score` ("Details") = where you had it,
+"local specialty" (★) = the tag `local`. `state/food.ts` (pure, tested); `views/food.ts`: the "Food tried" section on the
+place page and its short form (date optional, blank by default). Food is left out of "Experiences here" there. The Log tab
+edits the same entries with the full form, where "Details" is labelled "Where" for food.
+
 ## Bucket list planner
 `Place` has optional `bucketPriority` (1 next up, 2 soon, 3 someday, 0 = none), `targetYear` (0 = none), `learnLanguage`.
 A place is "on the list" when `tier === 'want'` (wishlist and no visits): add a visit and it leaves the list on its own.
