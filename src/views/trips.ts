@@ -3,10 +3,10 @@ import { repeat } from 'lit-html/directives/repeat.js';
 import { TIERS } from '../constants';
 import { cn } from '../map/geo';
 import { fold, moveItem } from '../state/search';
-import { placeById, removeItem, S, upsert } from '../state/state';
+import { placeById, removeWithUndo, S, upsert } from '../state/state';
 import type { Tier, Trip, Visit } from '../types';
 import { newVisit, openPlace, saveVisit } from './place';
-import { closeModal, modal, tapAgain } from '../ui/modal';
+import { closeModal, modal } from '../ui/modal';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
 import { days, fmtDate, splitTags, uid } from '../utils/format';
@@ -27,7 +27,7 @@ export function renderTrips() {
       const album = safeHref(t.photoUrl);
       const c = tripCosts(t);
       const route = names.length ? names.slice(0, 4).join(' → ') + (names.length > 4 ? ' +' + (names.length - 4) : '') : '';
-      return html`<div class="card" @click=${() => tripModal(S.trips.find((x) => x.id === t.id))}><div class="grow"><div class="t">${t.name}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
+      return html`<div class="card" role="button" tabindex="0" @click=${() => tripModal(S.trips.find((x) => x.id === t.id))}><div class="grow"><div class="t">${t.name}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
         album ? html`<a class="albumlink" href=${album} target="_blank" rel="noopener noreferrer" @click=${(e: Event) => e.stopPropagation()}>${ICONS.photos}${linkLabel(album)}</a>` : nothing
       }</div>${
         c.actual
@@ -76,11 +76,10 @@ export function tripModal(existing?: Trip | null) {
       g('tcancel').onclick = closeModal;
       if (!isNew) {
         const del = g('tdel');
-        del.onclick = () =>
-          tapAgain(del, () => {
-            removeItem('trips', t.id);
+        del.onclick = () => {
+            removeWithUndo('trips', t.id, 'Trip');
             closeModal();
-          });
+          };
       }
       g('tsave').onclick = () => {
         const n = g('tn').value.trim();

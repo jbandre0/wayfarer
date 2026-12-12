@@ -118,8 +118,12 @@ The map tab is a parchment "Chart of the World", ported from the author's Alamas
    the old single-file constraints still apply: use npm deps and `public/data`.
 5. `months` can be decimal (`"4.5"`) and numeric fields were stored as strings (`nights: ""`,
    `years: "0"`). Normalize on import; store numbers in the DB.
-6. Delete actions use a "tap again to confirm" pattern because `confirm()` was blocked. A real
-   modal is fine now.
+6. `confirm()` is blocked, so never use it. Deletes are one tap and then an "Undo" toast for 7 s
+   (`removeWithUndo` in `state/state.ts`; `removeItem` returns the undo function and also restores a place's visits and
+   experiences). `tapAgain` (ui/modal.ts) is only for bulk actions such as Reset ranking.
+   Modals (`ui/modal.ts`): clicking the backdrop or pressing Escape with edits in a form (it has `.acts`) shows a
+   "Discard what you typed?" bar instead of closing; Cancel/Save close at once. They are `role=dialog`, take focus, trap Tab
+   and give focus back. Cards/rows that open something are `role="button" tabindex="0"` (Enter/Space handled in `ui/a11y.ts`).
 7. Phase 2-3: the shared Supabase project did not grant the `detour_*` tables to `authenticated`.
    Every write was refused (42501), and the push code dropped refused rows and still showed
    "Saved", so data lived only in the browser cache until a successful fetch replaced it with the

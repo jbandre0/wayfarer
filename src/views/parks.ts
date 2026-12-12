@@ -3,7 +3,7 @@ import { Geo, locate } from '../map/geo';
 import { parkHooks } from '../map/parkLayer';
 import { setParks } from '../map/viewbar';
 import { findExistingForPark, isBarePlace, parkPlace, parkProgress, parkStatuses, type ParkStatus } from '../state/parks';
-import { removeItem, S, upsert } from '../state/state';
+import { removeWithUndo, S, upsert } from '../state/state';
 import type { Park } from '../data/parks';
 import { medallion, stamp } from '../ui/stamp';
 import { go, goSub } from '../ui/tabs';
@@ -57,8 +57,7 @@ function unlist(s: ParkStatus) {
     trips: S.trips.filter((t) => (t.placeIds || []).includes(p.id)).length,
   };
   if (isBarePlace(p, linked)) {
-    removeItem('places', p.id);
-    toast('Removed ' + s.park.name);
+    removeWithUndo('places', p.id, s.park.name);
   } else {
     upsert('places', { ...p, wishlist: false });
     toast('Taken off your list');

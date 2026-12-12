@@ -2,7 +2,7 @@ import { html, nothing, render } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { STATUS_CHOICES, TLABEL } from '../constants';
 import { cn, Geo, locate, regionFor } from '../map/geo';
-import { axes, placeById, removeItem, S, upsert, visitsOf } from '../state/state';
+import { axes, placeById, removeWithUndo, S, upsert, visitsOf } from '../state/state';
 import type { Place } from '../types';
 import { flagBox } from '../ui/flag';
 import { go, goSub, route } from '../ui/tabs';
@@ -12,7 +12,7 @@ import { axesFor } from '../state/parks';
 import { renderParks } from './parks';
 import { renderBucket } from './bucket';
 import { openPlace, renderPlacePage } from './place';
-import { closeModal, modal, tapAgain } from '../ui/modal';
+import { closeModal, modal } from '../ui/modal';
 import { radar } from '../ui/radar';
 import { tagPicker } from '../ui/tagPicker';
 import { toast } from '../ui/toast';
@@ -62,7 +62,7 @@ export function renderPlaces() {
               (p.lastVisit || p.firstVisit ? ' · ' + fmtDate(p.lastVisit || p.firstVisit) : '') +
               (livedStr(p) ? ' · ' + livedStr(p) : '') +
               (nv > 1 ? ' · ' + nv + ' visits' : '');
-            return html`<div class="card" @click=${() => openPlace(p.id)}>${flagBox(p.country)}<div class="grow"><div class="t">${p.name}</div><div class="s">${sub}</div></div><div class="side">${
+            return html`<div class="card" role="button" tabindex="0" @click=${() => openPlace(p.id)}>${flagBox(p.country)}<div class="grow"><div class="t">${p.name}</div><div class="s">${sub}</div></div><div class="side">${
               p.tier ? html`<span class="pill ${p.tier === 'want' ? 'want' : 't-' + p.tier}">${TLABEL[p.tier]}</span>` : nothing
             }<div class="score mono">${o ? o.toFixed(1) : '–'}</div></div></div>`;
           })
@@ -229,12 +229,11 @@ export function placeModal(existing?: Place | null, prefill?: Partial<Place>) {
       tagPicker(g('ptags'));
       if (!isNew) {
         const del = g('pdel');
-        del.onclick = () =>
-          tapAgain(del, () => {
-            removeItem('places', p.id);
+        del.onclick = () => {
+            removeWithUndo('places', p.id, 'Place');
             closeModal();
             if (route().sub === p.id) go('places');
-          });
+          };
       }
       g('psave').onclick = () => {
         const name = g('pname').value.trim();

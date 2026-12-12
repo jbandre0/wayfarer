@@ -9,6 +9,7 @@ import { SupabaseStore } from './state/supabaseStore';
 import { supabase } from './supabase';
 import { registerOffline } from './offline';
 import { hideSignIn, showSignIn } from './ui/auth';
+import { initA11y } from './ui/a11y';
 import { initModal } from './ui/modal';
 import { initSearchAll } from './ui/searchAll';
 import { status } from './ui/status';
@@ -17,6 +18,7 @@ import { autoTour, setTourUser } from './ui/tour';
 import { $ } from './utils/dom';
 
 initModal();
+initA11y();
 initTabs();
 initSearchAll();
 setInitialTab();

@@ -4,6 +4,7 @@ import { eloUpdate } from '../state/elo';
 import { S, store } from '../state/state';
 import type { Place } from '../types';
 import { $ } from '../utils/dom';
+import { tapAgain } from '../ui/modal';
 import { openPlace } from './place';
 
 let duel: [Place, Place] | null = null;
@@ -53,16 +54,17 @@ export function renderRank() {
     }${
       rk.length
         ? html`<div class="grp">Your ranking</div>${rk.map(
-            (p, i) => html`<div class="card" @click=${() => openPlace(p.id)}><span class="medal rknum">${i + 1}</span><div class="grow"><div class="t">${p.name}</div><div class="s">${cn(p.country) + ' · ' + p.matches + ' match' + (p.matches > 1 ? 'es' : '')}</div></div><div class="s mono">${p.elo}</div></div>`,
-          )}<div style="margin-top:10px"><button class="btn ghost sm" @click=${() => {
-            S.places.forEach((p) => {
-              p.elo = 1500;
-              p.matches = 0;
-              store.put(p);
-            });
-            duel = null;
-            renderRank();
-          }}>Reset ranking</button></div>`
+            (p, i) => html`<div class="card" role="button" tabindex="0" @click=${() => openPlace(p.id)}><span class="medal rknum">${i + 1}</span><div class="grow"><div class="t">${p.name}</div><div class="s">${cn(p.country) + ' · ' + p.matches + ' match' + (p.matches > 1 ? 'es' : '')}</div></div><div class="s mono">${p.elo}</div></div>`,
+          )}<div style="margin-top:10px"><button class="btn ghost sm" @click=${(e: Event) =>
+            tapAgain(e.currentTarget as HTMLElement, () => {
+              S.places.forEach((p) => {
+                p.elo = 1500;
+                p.matches = 0;
+                store.put(p);
+              });
+              duel = null;
+              renderRank();
+            }, 'Tap again: erase all matches')}>Reset ranking</button></div>`
         : nothing
     }`,
     $('#c-rank'),

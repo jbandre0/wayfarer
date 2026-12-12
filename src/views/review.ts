@@ -77,7 +77,7 @@ export function renderReview(year: string) {
               : nothing}
             ${r.sleptMost
               ? sec('Where you slept most', [
-                  html`<div class="vrow" @click=${() => openPlace(r.sleptMost!.place.id)}><div class="grow"><div>${r.sleptMost.place.name}</div><div class="s">${cn(r.sleptMost.place.country)}</div></div><b class="mono">${plural(r.sleptMost.nights, 'night')}</b></div>`,
+                  html`<div class="vrow" role="button" tabindex="0" @click=${() => openPlace(r.sleptMost!.place.id)}><div class="grow"><div>${r.sleptMost.place.name}</div><div class="s">${cn(r.sleptMost.place.country)}</div></div><b class="mono">${plural(r.sleptMost.nights, 'night')}</b></div>`,
                 ])
               : nothing}
             ${r.topRated.length ? sec('Best-rated places', hbars(r.topRated.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1)]), 10)) : nothing}
@@ -85,11 +85,11 @@ export function renderReview(year: string) {
               ? sec('Trips', r.trips.map((t) => {
                   const d = days(t.start, t.end);
                   const route = (t.placeIds || []).map(placeName).filter(Boolean).slice(0, 5).join(' → ');
-                  return html`<div class="vrow" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${fmtDate(t.start)}${t.end ? ' to ' + fmtDate(t.end) : ''}${d ? ' · ' + plural(d, 'day') : ''}${route ? ' · ' + route : ''}</div></div></div>`;
+                  return html`<div class="vrow" role="button" tabindex="0" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${fmtDate(t.start)}${t.end ? ' to ' + fmtDate(t.end) : ''}${d ? ' · ' + plural(d, 'day') : ''}${route ? ' · ' + route : ''}</div></div></div>`;
                 }))
               : nothing}
             ${r.lived.length
-              ? sec('Home for a while', r.lived.map((l) => html`<div class="vrow" @click=${() => openPlace(l.place.id)}><div class="grow"><div>${l.place.name}</div><div class="s">${cn(l.place.country)}</div></div><b class="mono">${livedText(l.months) || 'a stretch'}</b></div>`))
+              ? sec('Home for a while', r.lived.map((l) => html`<div class="vrow" role="button" tabindex="0" @click=${() => openPlace(l.place.id)}><div class="grow"><div>${l.place.name}</div><div class="s">${cn(l.place.country)}</div></div><b class="mono">${livedText(l.months) || 'a stretch'}</b></div>`))
               : nothing}
             ${r.expCount
               ? sec('Experiences', [

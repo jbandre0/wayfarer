@@ -5,6 +5,7 @@ import { computeDerived, type Derived } from './derive';
 import { applySummaries, isWishlist, legacyVisit } from './summary';
 import { LocalStore } from './localStore';
 import type { Store } from './store';
+import { toast } from '../ui/toast';
 
 const emptyMarks = (): AppState['marks'] => ({ id: 'marks', type: 'marks', countries: {}, regions: {} });
 
@@ -82,7 +83,17 @@ export function upsert<K extends Kind>(kind: K, obj: AppState[K][number]) {
   store.put(obj);
   changed();
 }
-export function removeItem(kind: Kind, id: string) {
+/** Delete something. Returns a function that puts it back (with the visits and experiences that went with it). */
+export function removeItem(kind: Kind, id: string): () => void {
+  const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+  const item = (S[kind] as AnyDoc[]).find((x) => x.id === id);
+  const back: [Kind, AnyDoc][] = item ? [[kind, copy(item)]] : [];
+  if (kind === 'places') {
+    // The database deletes a place's visits and clears the place on its experiences.
+    S.visits.filter((v) => v.placeId === id).forEach((v) => back.push(['visits', copy(v)]));
+    S.exps.filter((x) => x.placeId === id).forEach((x) => back.push(['exps', copy(x)]));
+  }
+  if (kind === 'trips') S.visits.filter((v) => v.tripId === id).forEach((v) => back.push(['visits', copy(v)]));
   if (kind === 'places') {
     // The database cascades too; doing it here keeps the screen and Local mode right.
     for (const v of S.visits) if (v.placeId === id) store.delete(v.id, 'visits');
@@ -92,6 +103,22 @@ export function removeItem(kind: Kind, id: string) {
   (S[kind] as AnyDoc[]) = (S[kind] as AnyDoc[]).filter((x) => x.id !== id);
   store.delete(id, kind);
   changed();
+  return () => {
+    for (const [k, doc] of back) {
+      const a = S[k] as AnyDoc[];
+      const i = a.findIndex((x) => x.id === doc.id);
+      if (i >= 0) a[i] = doc;
+      else a.push(doc);
+      store.put(doc, { skipMirror: true });
+    }
+    store.flush();
+    changed();
+  };
+}
+/** Delete and offer "Undo" for a few seconds. */
+export function removeWithUndo(kind: Kind, id: string, label: string) {
+  const undo = removeItem(kind, id);
+  toast(label + ' deleted', { label: 'Undo', run: undo });
 }
 export const visitsOf = (placeId: string) => S.visits.filter((v) => v.placeId === placeId);
 export function saveMarks() {

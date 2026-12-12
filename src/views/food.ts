@@ -1,9 +1,9 @@
 // The short "Add food" form and the "Food tried" section of a place page.
 import { html, nothing } from 'lit-html';
 import { foodsAt, isLocal, withLocal } from '../state/food';
-import { removeItem, S, upsert } from '../state/state';
+import { removeWithUndo, S, upsert } from '../state/state';
 import type { Experience, Place } from '../types';
-import { closeModal, modal, tapAgain } from '../ui/modal';
+import { closeModal, modal } from '../ui/modal';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
 import { uid } from '../utils/format';
@@ -13,7 +13,7 @@ export function foodSection(p: Place) {
   return html`<div class="sec"><h3>Food tried</h3>${
     foods.length
       ? foods.map(
-          (x) => html`<div class="vrow" @click=${() => foodModal(p, x)}><div class="grow"><div>${isLocal(x) ? html`<span class="localstar" role="img" aria-label="Local specialty" title="Local specialty">★</span> ` : nothing}${x.title}</div>${x.score ? html`<div class="s">${x.score}</div>` : nothing}</div><span class="score mono">${x.rating || '–'}</span></div>`,
+          (x) => html`<div class="vrow" role="button" tabindex="0" @click=${() => foodModal(p, x)}><div class="grow"><div>${isLocal(x) ? html`<span class="localstar" role="img" aria-label="Local specialty" title="Local specialty">★</span> ` : nothing}${x.title}</div>${x.score ? html`<div class="s">${x.score}</div>` : nothing}</div><span class="score mono">${x.rating || '–'}</span></div>`,
         )
       : html`<div class="s" style="color:var(--muted)">Nothing yet. Note what you ate here, especially what you can't get anywhere else.</div>`
   }<button class="btn ghost sm" style="margin-top:10px" @click=${() => foodModal(p)}>+ Add food</button></div>`;
@@ -35,11 +35,10 @@ export function foodModal(p: Place, existing?: Experience) {
       g('fdcancel').onclick = closeModal;
       if (existing) {
         const del = g('fddel');
-        del.onclick = () =>
-          tapAgain(del, () => {
-            removeItem('exps', x.id);
+        del.onclick = () => {
+            removeWithUndo('exps', x.id, 'Dish');
             closeModal();
-          });
+          };
       }
       g('fdsave').onclick = () => {
         const title = g('fdt').value.trim();

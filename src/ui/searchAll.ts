@@ -37,7 +37,7 @@ function row(h: Hit) {
     title = t.name;
     sub = t.start ? fmtDate(t.start) + (t.end ? ' – ' + fmtDate(t.end) : '') : '';
   }
-  return html`<div class="vrow" @click=${() => open(h)}><div class="grow"><div>${title}</div>${sub ? html`<div class="s">${sub}</div>` : nothing}</div>${pill}</div>`;
+  return html`<div class="vrow" role="button" tabindex="0" @click=${() => open(h)}><div class="grow"><div>${title}</div>${sub ? html`<div class="s">${sub}</div>` : nothing}</div>${pill}</div>`;
 }
 
 /** One search box over places, experiences and trips. Opens with the header button or "/". */

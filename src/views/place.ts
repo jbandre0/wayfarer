@@ -2,11 +2,11 @@ import { html, nothing, render } from 'lit-html';
 import { RANK, TIERS, TLABEL } from '../constants';
 import { cn, Geo } from '../map/geo';
 import { select, zoomTo } from '../map/hit';
-import { axes, placeById, removeItem, S, store, upsert, visitsOf } from '../state/state';
+import { axes, placeById, removeWithUndo, S, store, upsert, visitsOf } from '../state/state';
 import { axesFor } from '../state/parks';
 import { joinMonths, livedText, splitMonths } from '../state/summary';
 import type { Place, Tier, Visit } from '../types';
-import { closeModal, modal, tapAgain } from '../ui/modal';
+import { closeModal, modal } from '../ui/modal';
 import { radar } from '../ui/radar';
 import { flagBox } from '../ui/flag';
 import { backToPlaces, go, goSub } from '../ui/tabs';
@@ -75,7 +75,7 @@ export function renderPlacePage(id: string) {
         visits.length
           ? visits.map((v) => {
               const trip = v.tripId ? S.trips.find((t) => t.id === v.tripId) : undefined;
-              return html`<div class="vrow" @click=${() => visitModal(p.id, v)}>
+              return html`<div class="vrow" role="button" tabindex="0" @click=${() => visitModal(p.id, v)}>
                 <span class="pill t-${v.tier}">${TLABEL[v.tier]}</span>
                 <div class="grow"><div>${dateRange(v.start, v.end)}${visitLen(v) ? html` · <b>${visitLen(v)}</b>` : nothing}</div>
                   ${trip || v.notes ? html`<div class="s">${trip ? 'Trip: ' + trip.name : ''}${trip && v.notes ? ' · ' : ''}${v.notes}</div>` : nothing}</div>
@@ -103,12 +103,12 @@ export function renderPlacePage(id: string) {
         : nothing}
       ${exps.length
         ? html`<div class="sec"><h3>Experiences here</h3>${exps.map(
-            (x) => html`<div class="vrow" @click=${() => expModal(x)}><div class="grow"><div>${x.title}</div><div class="s">${x.cat}${x.date ? ' · ' + fmtDate(x.date) : ''}</div></div><span class="score mono">${x.rating || '–'}</span></div>`,
+            (x) => html`<div class="vrow" role="button" tabindex="0" @click=${() => expModal(x)}><div class="grow"><div>${x.title}</div><div class="s">${x.cat}${x.date ? ' · ' + fmtDate(x.date) : ''}</div></div><span class="score mono">${x.rating || '–'}</span></div>`,
           )}</div>`
         : nothing}
       ${trips.length
         ? html`<div class="sec"><h3>Trips</h3>${trips.map(
-            (t) => html`<div class="vrow" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${dateRange(t.start, t.end)}</div></div></div>`,
+            (t) => html`<div class="vrow" role="button" tabindex="0" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${dateRange(t.start, t.end)}</div></div></div>`,
           )}</div>`
         : nothing}`,
     el,
@@ -234,11 +234,10 @@ export function visitModal(placeId: string, existing?: Visit | null, prefill?: P
       g('vcancel').onclick = closeModal;
       if (!isNew) {
         const del = g('vdel');
-        del.onclick = () =>
-          tapAgain(del, () => {
-            removeItem('visits', v.id);
+        del.onclick = () => {
+            removeWithUndo('visits', v.id, 'Visit');
             closeModal();
-          });
+          };
       }
       g('vsave').onclick = () => {
         const err = readVisitFields(box, 'v', v);

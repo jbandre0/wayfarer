@@ -1,9 +1,9 @@
 import { html, nothing, render, type TemplateResult } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { CATS } from '../constants';
-import { placeById, removeItem, S, upsert } from '../state/state';
+import { placeById, removeWithUndo, S, upsert } from '../state/state';
 import type { Experience } from '../types';
-import { closeModal, modal, tapAgain } from '../ui/modal';
+import { closeModal, modal } from '../ui/modal';
 import { tagPicker } from '../ui/tagPicker';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
@@ -32,7 +32,7 @@ export function renderLog() {
     }
     const pl = placeById(x.placeId);
     const sub = x.cat + (pl ? ' · ' + pl.name : '') + (x.date ? ' · ' + fmtDate(x.date) : '') + (x.time ? ' ' + x.time : '') + (x.score ? ' · ' + x.score : '');
-    rows.push(html`<div class="card" @click=${() => expModal(S.exps.find((e) => e.id === x.id))}><div class="grow"><div class="t">${x.title}</div><div class="s">${sub}</div></div><div class="score mono">${x.rating ? x.rating : '–'}</div></div>`);
+    rows.push(html`<div class="card" role="button" tabindex="0" @click=${() => expModal(S.exps.find((e) => e.id === x.id))}><div class="grow"><div class="t">${x.title}</div><div class="s">${sub}</div></div><div class="score mono">${x.rating ? x.rating : '–'}</div></div>`);
   });
   render(
     html`<div class="bar"><h2>Experience log</h2><input type="search" id="eq" placeholder="Search" style="width:180px" .value=${live(ef.q)} @input=${(e: Event) => {
@@ -81,11 +81,10 @@ export function expModal(existing?: Experience | null, prefill?: Partial<Experie
       tagPicker(g('xtg'));
       if (!isNew) {
         const del = g('xdel');
-        del.onclick = () =>
-          tapAgain(del, () => {
-            removeItem('exps', x.id);
+        del.onclick = () => {
+            removeWithUndo('exps', x.id, 'Experience');
             closeModal();
-          });
+          };
       }
       g('xsave').onclick = () => {
         const t = g('xt').value.trim();
