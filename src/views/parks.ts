@@ -8,6 +8,7 @@ import type { Park } from '../data/parks';
 import { medallion, stamp } from '../ui/stamp';
 import { go, goSub } from '../ui/tabs';
 import { toast } from '../ui/toast';
+import { whenGeo } from '../ui/whenGeo';
 import { $ } from '../utils/dom';
 import { uid } from '../utils/format';
 import { openPlace } from './place';
@@ -48,6 +49,17 @@ function addPark(park: Park): string {
   return p.id;
 }
 
+// Both need the map data (borders to place the park in a state; the map itself), which the list does not wait for.
+function addAndOpen(park: Park): void {
+  if (!Geo.ready) return whenGeo(() => addAndOpen(park));
+  openPlace(addPark(park));
+}
+function showParksMap(): void {
+  if (!Geo.ready) return whenGeo(showParksMap);
+  go('map');
+  requestAnimationFrame(() => setParks(true));
+}
+
 /** Take a park off your list: deleted if nothing of yours is on it, otherwise just un-wishlisted (visits, ratings and notes stay). */
 function unlist(s: ParkStatus) {
   const p = s.place!;
@@ -72,7 +84,7 @@ export function renderParks() {
   const chip = (f: Filter, label: string) => html`<button class="chip ${filter === f ? 'on' : ''}" @click=${() => { filter = f; renderParks(); }}>${label}</button>`;
 
   render(
-    html`<div class="bar"><button class="btn ghost sm" @click=${() => go('places')}>← Places</button><h2>National parks</h2><span class="sp" style="flex:1"></span><button class="btn ghost sm" @click=${() => { go('map'); requestAnimationFrame(() => setParks(true)); }}>See on the map</button></div>
+    html`<div class="bar"><button class="btn ghost sm" @click=${() => go('places')}>← Places</button><h2>National parks</h2><span class="sp" style="flex:1"></span><button class="btn ghost sm" @click=${showParksMap}>See on the map</button></div>
       <div class="np-head"><b class="mono">${been}</b><span>of ${total} national parks</span></div>
       <div class="np-bar" role="progressbar" aria-valuemin="0" aria-valuemax=${total} aria-valuenow=${been}><i style="width:${(100 * been) / total}%"></i></div>
       <div class="chips" style="margin:12px 0">${chip('all', `All ${total}`)}${chip('been', `Been (${been})`)}${chip('togo', `To go (${total - been})`)}</div>
@@ -86,7 +98,7 @@ export function renderParks() {
               <div class="np-sub">${s.been ? (s.firstYear ? 'First visit ' + s.firstYear : 'Visited') : s.listed ? 'On your list' : 'Est. ' + s.park.est}</div>
               ${s.been ? nothing : s.listed
                 ? html`<button class="btn ghost sm" @click=${() => unlist(s)}>Remove</button>`
-                : html`<button class="btn ghost sm" @click=${() => { openPlace(addPark(s.park)); }}>Add</button>`}
+                : html`<button class="btn ghost sm" @click=${() => addAndOpen(s.park)}>Add</button>`}
             </div>`,
           )}</div>`
         : html`<div class="empty">${filter === 'been' ? 'No parks visited yet. Add one, then add a visit on its page.' : 'You have been to all of them. Wow.'}</div>`}`,

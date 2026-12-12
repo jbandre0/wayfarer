@@ -1,5 +1,5 @@
 import { html, nothing, render } from 'lit-html';
-import { cn, Geo } from '../map/geo';
+import { cn, Geo, isSovereign } from '../map/geo';
 import { axes, D, S } from '../state/state';
 import { $ } from '../utils/dom';
 import { days, overall, yearOf } from '../utils/format';
@@ -50,7 +50,7 @@ export function renderStats() {
     .filter((r) => r[1] > 0);
   const X = S.exps.filter((x) => inY(x.date));
   const T = S.trips.filter((t) => inY(t.start));
-  const nC = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0 && Geo.a0ByC.get(c)?.properties.s).length;
+  const nC = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0 && isSovereign(c)).length;
   const nR = Object.keys(D.reg).filter((k) => D.reg[k].rank > 0).length;
   const tripDays = T.reduce((a, t) => a + days(t.start, t.end), 0);
   const spend = spendByCurrency(T);

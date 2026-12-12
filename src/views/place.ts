@@ -8,6 +8,7 @@ import { joinMonths, livedText, splitMonths } from '../state/summary';
 import type { Place, Tier, Visit } from '../types';
 import { closeModal, modal } from '../ui/modal';
 import { radar } from '../ui/radar';
+import { whenGeo } from '../ui/whenGeo';
 import { flagBox } from '../ui/flag';
 import { backToPlaces, go, goSub } from '../ui/tabs';
 import { toast } from '../ui/toast';
@@ -116,6 +117,7 @@ export function renderPlacePage(id: string) {
 }
 
 function showOnMap(p: Place) {
+  if (!Geo.ready) return whenGeo(() => showOnMap(p));
   go('map');
   const r = p.regionKey ? Geo.a1ByK.get(p.regionKey) : undefined;
   const c = Geo.a0ByC.get(p.country) || (r ? Geo.a0ByC.get(r.properties.c) : undefined);

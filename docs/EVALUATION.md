@@ -20,6 +20,10 @@ Method: read the code (views, state, sync, map), ran the app in Local mode with 
 - **JS bundle is 518 KB** (162 KB gzipped) in one file. d3 is imported whole (`import * as d3`); importing only `d3-geo`, `d3-zoom`, `d3-selection`, `d3-transition` would cut it noticeably.
 - **Dependencies**: only patch updates pending, plus Vite 6 -> 8 (a major bump, no urgency).
 
+Follow-up (Phase 2): tabs now render before the map data. Two of the ideas above turned out not to be worth it: loading
+state/province data on zoom saves no download (the offline cache fetches everything), and the d3 imports are already
+tree-shaken. The real unused weight in the bundle is supabase-js's realtime and storage clients (about 90 KB before gzip).
+
 ## 3. UI that could be better
 
 - **Places list**: full-width rows that carry little information (name, country, date, a score of "–"). On a laptop most of the row is empty. Ideas: two-column grid, a small "stayed 7 nights / 3 visits" line, a rating shown out of 10, and sort by country or by continent. The row also gives no hint of food/experience counts.

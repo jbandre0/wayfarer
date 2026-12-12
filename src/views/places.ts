@@ -14,6 +14,7 @@ import { renderBucket } from './bucket';
 import { openPlace, renderPlacePage } from './place';
 import { closeModal, modal } from '../ui/modal';
 import { radar } from '../ui/radar';
+import { whenGeo } from '../ui/whenGeo';
 import { tagPicker } from '../ui/tagPicker';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
@@ -85,6 +86,8 @@ const newPlace = (): Place => ({
  * came back for 3 days a year later). A new place only has a "want to go" switch, and its page opens after saving.
  */
 export function placeModal(existing?: Place | null, prefill?: Partial<Place>) {
+  // The form needs regions and cities: opening it without them would save the place with its region wiped.
+  if (!Geo.ready) return whenGeo(() => placeModal(existing, prefill));
   const isNew = !existing;
   const p: Place = JSON.parse(JSON.stringify(existing || Object.assign(newPlace(), prefill || {})));
   const countries = Geo.a0.slice().sort((a, b) => a.properties.n.localeCompare(b.properties.n));

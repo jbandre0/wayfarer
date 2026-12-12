@@ -3,7 +3,7 @@ import { TLABEL, VIEW_KEY, VIEW_TIERS } from '../constants';
 import { D, S } from '../state/state';
 import type { Status } from '../types';
 import { $ } from '../utils/dom';
-import { Geo } from './geo';
+import { Geo, isSovereign } from './geo';
 import { M, type ColorMode, type ViewMode } from './mapState';
 import { draw } from './render';
 import { PARK_JUMPS, zoomToBox } from './parkLayer';
@@ -38,7 +38,7 @@ export function loadView() {
 }
 
 function counts() {
-  const nC = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0 && Geo.a0ByC.get(c)?.properties.s).length;
+  const nC = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0 && isSovereign(c)).length;
   const nAll = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0).length;
   const nR = Object.keys(D.reg).filter((k) => D.reg[k].rank > 0).length;
   return { nC, nT: nAll - nC, nR, nP: S.places.length };

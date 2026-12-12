@@ -2,7 +2,7 @@ import './style.css';
 import './fonts';
 import type { User } from '@supabase/supabase-js';
 import { Geo, initMap, legend, loadGeo, panelRefresh, resize, draw } from './map';
-import { locate } from './map/geo';
+import { loadAtlas, locate } from './map/geo';
 import { changed, derive, onChange, S, setState, setStore, store } from './state/state';
 import { AUTH_STORAGE_KEY, resolveBoot, savedUser } from './state/bootAuth';
 import { SupabaseStore } from './state/supabaseStore';
@@ -35,7 +35,10 @@ onChange(() => {
 
 let started: string | null = null;
 
-/** Load the map and render the app with whatever the store has. */
+/**
+ * Render the app with whatever the store has, right away, then load the map. Only the map waits for its data.
+ * Resolves once the map is up (or failed).
+ */
 async function startApp() {
   const saved = store.load();
   if (saved) setState(saved);
@@ -44,17 +47,22 @@ async function startApp() {
     setState(snap);
     changed();
   });
+  derive();
+  renderAll();
   status();
+  const note = document.createElement('div');
+  note.className = 'empty mapload';
+  note.textContent = 'Drawing the chart…';
+  $('#v-map').prepend(note);
+  // Flags need only the small atlas file: show them as soon as it lands.
+  void loadAtlas().then(renderTab);
   try {
     await loadGeo();
     initMap();
+    note.remove();
   } catch (e) {
     console.error(e);
-    const d = document.createElement('div');
-    d.className = 'empty';
-    d.style.cssText = 'position:relative;z-index:3';
-    d.textContent = 'Map failed to load: ' + ((e as Error)?.message || e);
-    $('#v-map').prepend(d);
+    note.textContent = 'Map failed to load: ' + ((e as Error)?.message || e);
   }
   derive();
   renderAll();
@@ -72,7 +80,10 @@ function startSignedIn(user: User) {
   setTourUser(user.id);
   // The tour waits for the first sync, so it never sits on top of a question about this device's data. On a very slow
   // connection it stops waiting (and stands aside if such a question turns up later).
-  void startApp().then(() => Promise.race([s.start(), new Promise((r) => setTimeout(r, 8000))])).then(autoTour);
+  // Sync starts at once; the tour waits for both the map and that first sync.
+  const map = startApp();
+  const sync = Promise.race([s.start(), new Promise((r) => setTimeout(r, 8000))]);
+  void Promise.all([map, sync]).then(autoTour);
 }
 
 (async function boot() {
