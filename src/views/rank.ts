@@ -6,6 +6,7 @@ import type { Place } from '../types';
 import { $ } from '../utils/dom';
 import { tapAgain } from '../ui/modal';
 import { openPlace } from './place';
+import { go } from '../ui/tabs';
 
 let duel: [Place, Place] | null = null;
 
@@ -45,7 +46,7 @@ export function renderRank() {
   if (!duel || !ps.find((p) => p.id === duel![0].id) || !ps.find((p) => p.id === duel![1].id)) pickDuel();
   const rk = ps.filter((p) => p.matches > 0).sort((a, b) => b.elo - a.elo);
   render(
-    html`<div class="bar"><h2>Head to head</h2></div>${
+    html`<div class="bar"><button class="btn ghost sm" @click=${() => go('places')}>← Places</button><h2>Head to head</h2></div>${
       !duel
         ? html`<div class="empty">Log at least two visited places, then come back to fight them against each other.</div>`
         : html`<div class="lead">Which one was better overall? Go with your gut. Your ranking builds itself.</div><div class="vs">${duel.map(

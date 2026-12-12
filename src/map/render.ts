@@ -155,30 +155,12 @@ export function resize() {
   M.zoom!.scaleExtent([1, maxZoom(f.scale)]).extent([[0, 0], [W, H]]).translateExtent([[f.neat.x0 - 60, f.neat.y0 - 60], [f.neat.x1 + 60, f.neat.y1 + 60]]);
   buildPaper(W, H, M.dpr);
   hooks.afterResize();
-  if (!M.moved) frameStart();
-  renderStatic();
-}
-
-/**
- * Opening view. On a tall phone screen the whole world is a thin strip, so start zoomed in to
- * fill the height, centred on where you have been (Europe if nowhere yet).
- */
-function frameStart() {
-  const nl = M.neat;
-  const chartH = nl.y1 - nl.y0;
-  const k0 = Math.min(4, (M.H * 0.78) / chartH);
-  const sel = d3.select($('#mapbox') as unknown as HTMLCanvasElement);
-  if (k0 < 1.3) {
-    // Wide enough for the whole world (e.g. a phone turned sideways): show all of it.
-    if (M.t.k !== 1 || M.t.x || M.t.y) sel.call(M.zoom!.transform, d3.zoomIdentity);
+  // Until you have panned or zoomed, the view is the whole world (on a tall phone too).
+  if (!M.moved && (M.t.k !== 1 || M.t.x || M.t.y)) {
+    d3.select($('#mapbox') as unknown as HTMLCanvasElement).call(M.zoom!.transform, d3.zoomIdentity);
     M.moved = false;
-    return;
   }
-  const pts = Geo.a0.filter((f) => (D.cty[f.properties.c]?.rank || 0) > 0 && f._lab).map((f) => [f._lab!.x, f._lab!.y]);
-  const [cx, cy] = pts.length ? [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length] : P(15, 45);
-  const T = d3.zoomIdentity.translate(M.W / 2 - cx * k0, M.H / 2 - cy * k0).scale(k0);
-  sel.call(M.zoom!.transform, T);
-  M.moved = false;
+  renderStatic();
 }
 
 // ---- gesture handling ------------------------------------------------------------------------------
@@ -533,6 +515,8 @@ function drawLabels(ctx: CanvasRenderingContext2D, s: number, sx: (x: number) =>
     }
     const hw = (Math.abs(Math.cos(rot)) * tw) / 2 + (Math.abs(Math.sin(rot)) * fs) / 2;
     const hh = (Math.abs(Math.sin(rot)) * tw) / 2 + (Math.abs(Math.cos(rot)) * fs) / 2;
+    // No name hanging outside the chart's frame (Antarctica's does on a narrow screen).
+    if (px - hw < sx(M.neat.x0) || px + hw > sx(M.neat.x1)) continue;
     if (!free(px, py, hw, hh)) continue;
     reserve(px, py, hw, hh);
     ctx.save();

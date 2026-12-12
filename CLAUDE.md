@@ -247,6 +247,12 @@ never in `npm run dev`. Settings > Storage shows the state and has "Reset offlin
   (port 5190), load once, stop the server, reload. The real-Supabase offline start was tested with an unreachable
   Supabase URL and a fake saved login; an expired login against real Supabase and iPhone are untested.
 
+## Navigation and phones
+Six menu buttons (Map, Places, Log, Trips, Stats, Settings). Rank has the `#rank` route but no menu button: it is reached
+from the "Rank ›" chip on Places and the "Your ranking" section of Stats, and lights up Places. At <=720px the rail becomes
+a bottom tab bar, with Search and sync status in a strip at the top (last block of `style.css`, no markup change). The map
+opens on the whole world on every screen (the old zoom-to-fill on tall phones was removed on purpose).
+
 ## UI: the Atlas look everywhere
 The whole app is the parchment Atlas, not just the map tab. Navigation is a side rail of brass medals on
 the left (`#rail`, `.rbtn` + `.medal`), there is no top header. The generic tokens (`--bg --panel --ink

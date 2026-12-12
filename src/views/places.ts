@@ -53,7 +53,7 @@ export function renderPlaces() {
         pf.tier = t;
         renderPlaces();
       }}>${t ? TLABEL[t] : 'All'}</button>`,
-    )}<button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'bucket')}>Bucket list ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'parks')}>National parks ›</button></div>${tagChips(S.places, pf, renderPlaces)}${
+    )}<button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'bucket')}>Bucket list ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'parks')}>National parks ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => go('rank')}>Rank ›</button></div>${tagChips(S.places, pf, renderPlaces)}${
       list.length
         ? list.map((p) => {
             const o = overall(p.ratings);

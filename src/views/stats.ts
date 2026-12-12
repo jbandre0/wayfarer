@@ -6,7 +6,8 @@ import { days, overall, yearOf } from '../utils/format';
 import { livedText } from '../state/summary';
 import { money, spendByCurrency } from '../state/costs';
 import { hbars, sec, type Row } from '../ui/bars';
-import { goSub, route } from '../ui/tabs';
+import { go, goSub, route } from '../ui/tabs';
+import { openPlace } from './place';
 import { renderReview } from './review';
 
 let sy = 'all';
@@ -75,6 +76,18 @@ export function renderStats() {
   const lr = counts(T.flatMap((t) => t.languages || []));
   const cr2 = counts(P.map((p) => p.country)).slice(0, 8).map((r): Row => [cn(r[0]), r[1]]);
 
+  // Rank has no menu button, so Stats shows the top of it and the way in.
+  const ranking = () => {
+    if (!S.places.length) return nothing;
+    const best = S.places.filter((p) => p.matches > 0 && p.tier && p.tier !== 'want').sort((a, b) => b.elo - a.elo).slice(0, 3);
+    return sec(
+      'Your ranking',
+      html`${best.map((p, i) => html`<div class="vrow" role="button" tabindex="0" @click=${() => openPlace(p.id)}><span class="medal rknum">${i + 1}</span><div class="grow"><div>${p.name}</div></div></div>`)}${
+        best.length ? nothing : html`<div class="s" style="color:var(--muted)">Put two places head to head and your favourites sort themselves out.</div>`
+      }<button class="btn ghost sm" style="margin-top:8px" @click=${() => go('rank')}>Rank places ›</button>`,
+    );
+  };
+
   render(
     html`<div class="bar"><h2>Stats</h2>${years.length ? html`<button class="btn ghost sm" @click=${() => goSub('stats', sy !== 'all' ? sy : years[0])}>Year in review</button>` : nothing}<select id="sy" style="width:130px" @change=${(e: Event) => {
       sy = (e.target as HTMLSelectElement).value;
@@ -83,7 +96,7 @@ export function renderStats() {
       nightsTotal ? html`<div class="kpi"><b>${nightsTotal.toLocaleString()}</b><span>nights away${sy === 'all' ? '' : ' in ' + sy}</span></div>` : nothing
     }<div class="kpi"><b>${X.length}</b><span>experiences logged</span></div><div class="kpi"><b>${T.length}</b><span>trips</span></div><div class="kpi"><b>${tripDays}</b><span>days on the road</span></div>${
       spend.map((x) => html`<div class="kpi"><b>${money(x.actual, x.currency)}</b><span>${'spent' + (x.days ? ' · ' + money(x.actual / x.days, x.currency) + ' per day' : '')}</span></div>`)
-    }</div>${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1)]), 10)) : nothing}${
+    }</div>${ranking()}${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1)]), 10)) : nothing}${
       av.length ? sec('Average rating by trait (all places)', hbars(av, 10)) : nothing
     }${
       sy === 'all' && years.length

@@ -161,7 +161,8 @@ function drawFx(dt: number) {
     if (onScreen(px, py, 80)) drawSerpent(g, px, py, clamp((0.7 * s) / 230, 0.5, 6), sp.flip, sp.ph, T);
   }
   // Ships and their wakes.
-  const u = clamp(12 + 4.5 * Math.sqrt(k), 12, 34);
+  // Smaller on a small chart (a phone showing the whole world), or they crowd the land.
+  const u = clamp(12 + 4.5 * Math.sqrt(k), 12, 34) * clamp(M.pk / 110, 0.55, 1);
   for (const sh of ships) {
     stepShip(sh, dt);
     const px = sx(sh.x);

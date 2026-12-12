@@ -12,4 +12,4 @@ export const hbars = (rows: Row[], max?: number) => {
 };
 
 /** A ledger section: heading with the ornament rule, then the body. */
-export const sec = (title: string, body: TemplateResult[]) => html`<div class="sec"><h3>${title}</h3>${body}</div>`;
+export const sec = (title: string, body: TemplateResult | TemplateResult[]) => html`<div class="sec"><h3>${title}</h3>${body}</div>`;
