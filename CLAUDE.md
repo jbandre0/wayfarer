@@ -95,6 +95,8 @@ The map tab is a parchment "Chart of the World", ported from the author's Alamas
   pins, frame. Zoom/pointer events live on `#mapbox`, not on a canvas.
 - `Path2D` per feature is built once per resize in projected coordinates; hit-testing uses
   `isPointInPath` with an identity transform and `t.invert()`ed coords, bbox-culled first.
+- The plaque starts folded (`detour.plaque` = '1' once opened). The default colouring is **My travels**; the saved
+  colouring only counts once a button has been used (`picked` in `detour.view`).
 - Colour modes (bottom plaque, saved with the view in `detour.view`): **Atlas** paints every
   country in 6 watercolour tints (neighbours never share one, `colorGraph`), visited countries get
   a gilt edge and their flag; **My travels** paints only visits by tier. Regions / Countries and the

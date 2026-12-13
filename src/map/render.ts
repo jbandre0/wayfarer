@@ -22,7 +22,8 @@ const TIER_TINT: Record<string, [string, string]> = {
   stay: ['#86c0aa', '#2f8068'],
   live: ['#5c9d8c', '#1d5e50'],
   want: ['#f5dd7e', '#c9a02f'],
-  partial: ['#ebe1bf', '#b9a874'],
+  // A visited country in Regions view: a tan wash with a deep green edge, so it stands out without claiming every region.
+  partial: ['#d9c98c', '#1f6b57'],
 };
 const TIER_BY_RANK = ['', 'layover', 'day', 'stay', 'live'];
 

@@ -139,6 +139,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .card{padding:12px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;cursor:pointer}
 .card:hover{border-color:var(--seal)}
 .card .grow{flex:1;min-width:0}
+/* Places: two columns when there is room. */
+@media (min-width:1000px){.plist{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}.plist .card{min-width:0}}
 .card .t{font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .s{color:var(--ink-2);font-size:15px;font-style:italic;font-family:var(--italic)}
 .score{font-family:var(--display);font-size:26px;min-width:42px;text-align:right;color:var(--brass-d)}

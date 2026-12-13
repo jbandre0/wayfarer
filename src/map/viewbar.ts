@@ -23,13 +23,19 @@ export function setParks(on: boolean) {
   if (on && M.W) zoomToBox(PARK_JUMPS[0][1]);
 }
 
+/** True once a colouring button has been used on this device. */
+let colorPicked = false;
+
 export function loadView() {
   try {
     const v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null');
     if (v && (v.mode === 'regions' || v.mode === 'countries') && Array.isArray(v.tiers)) {
       M.view.mode = v.mode;
       M.view.tiers = new Set(v.tiers);
-      if (v.color === 'atlas' || v.color === 'travels') M.view.color = v.color;
+      // The colouring is only remembered once you have picked one: before that everyone gets My travels, so a new
+      // default reaches devices that had the old one saved without anyone choosing it.
+      if (v.picked === true && (v.color === 'atlas' || v.color === 'travels')) M.view.color = v.color;
+      colorPicked = v.picked === true;
       M.view.parks = v.parks === true;
     }
   } catch {
@@ -83,10 +89,10 @@ const LOGOMARK = import.meta.env.BASE_URL + 'img/logomark.png';
 let plaqueOpen = (() => {
   try {
     const v = localStorage.getItem('detour.plaque');
-    // Phones start with the plaque folded away, to leave room for the chart.
-    return v ? v !== '0' : !matchMedia('(max-width:720px)').matches;
+    // Folded until you open it, to leave the whole chart showing. The dial still shows the count.
+    return v === '1';
   } catch {
-    return true;
+    return false;
   }
 })();
 
@@ -114,7 +120,7 @@ export function renderView() {
     }}>${dial(c.nC)}</button><div id="plaque" ?hidden=${!plaqueOpen}>
       <div id="date">${V.color === 'atlas' ? 'The Atlas' : 'My Travels'}<small>${c.nC} countries${c.nT ? ' (+' + c.nT + ' territories)' : ''} · ${c.nR} ${c.nR === 1 ? 'province' : 'provinces'} · ${c.nP} ${c.nP === 1 ? 'place' : 'places'}</small></div>
       <div class="pills" role="group" aria-label="Colouring">${COLORS.map(
-        ([m, label, title]) => html`<button title=${title} aria-pressed=${V.color === m} @click=${() => { V.color = m; update(); }}>${label}</button>`,
+        ([m, label, title]) => html`<button title=${title} aria-pressed=${V.color === m} @click=${() => { V.color = m; colorPicked = true; update(); }}>${label}</button>`,
       )}</div>
       <div class="pills sm" role="group" aria-label="Detail">${VIEWS.map(
         ([m, label]) => html`<button aria-pressed=${V.mode === m} @click=${() => { V.mode = m; update(); }}>${label}</button>`,
@@ -133,7 +139,7 @@ export function renderView() {
   );
   $('#zparks')?.setAttribute('aria-pressed', String(V.parks));
   try {
-    localStorage.setItem(VIEW_KEY, JSON.stringify({ mode: V.mode, tiers: Array.from(V.tiers), color: V.color, parks: V.parks }));
+    localStorage.setItem(VIEW_KEY, JSON.stringify({ mode: V.mode, tiers: Array.from(V.tiers), color: V.color, picked: colorPicked, parks: V.parks }));
   } catch {
     /* ignore */
   }

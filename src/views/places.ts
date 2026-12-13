@@ -57,18 +57,21 @@ export function renderPlaces() {
       }}>${t ? TLABEL[t] : 'All'}</button>`,
     )}<button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'bucket')}>Bucket list ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'parks')}>National parks ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => go('rank')}>Rank ›</button></div>${tagChips(S.places, pf, renderPlaces)}${
       list.length
-        ? list.map((p) => {
+        ? html`<div class="plist">${list.map((p) => {
             const o = overall(p.ratings);
             const nv = visitsOf(p.id).length;
-            const sub =
-              [p.regionName, cn(p.country)].filter(Boolean).join(', ') +
-              (p.lastVisit || p.firstVisit ? ' · ' + fmtDate(p.lastVisit || p.firstVisit) : '') +
-              (livedStr(p) ? ' · ' + livedStr(p) : '') +
-              (nv > 1 ? ' · ' + nv + ' visits' : '');
-            return html`<div class="card" role="button" tabindex="0" @click=${() => openPlace(p.id)}>${flagBox(p.country)}<div class="grow"><div class="t">${p.name}</div><div class="s">${sub}</div></div><div class="side">${
+            const where = [p.regionName, cn(p.country)].filter(Boolean).join(', ');
+            const nights = Number(p.nights) || 0;
+            const history = [
+              p.lastVisit || p.firstVisit ? fmtDate(p.lastVisit || p.firstVisit) : '',
+              livedStr(p),
+              nv ? nv + (nv === 1 ? ' visit' : ' visits') : '',
+              nights ? nights + (nights === 1 ? ' night' : ' nights') : '',
+            ].filter(Boolean).join(' · ');
+            return html`<div class="card" role="button" tabindex="0" @click=${() => openPlace(p.id)}>${flagBox(p.country)}<div class="grow"><div class="t">${p.name}</div><div class="s">${where}</div>${history ? html`<div class="s">${history}</div>` : nothing}</div><div class="side">${
               p.tier ? html`<span class="pill ${p.tier === 'want' ? 'want' : 't-' + p.tier}">${TLABEL[p.tier]}</span>` : nothing
             }<div class="score mono">${o ? of10(o.toFixed(1)) : '–'}</div></div></div>`;
-          })
+          })}</div>`
         : S.places.length
           ? html`<div class="empty">No places match these filters.</div>`
           : html`<div class="empty">No places yet. Add one here, or tap the map and shade a country or state to start.</div>`
