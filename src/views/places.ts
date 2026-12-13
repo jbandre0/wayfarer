@@ -1,4 +1,6 @@
 import { html, nothing, render } from 'lit-html';
+import { backupBanner } from '../ui/backupBanner';
+import { renderTimeline } from './timeline';
 import { live } from 'lit-html/directives/live.js';
 import { STATUS_CHOICES, TLABEL } from '../constants';
 import { cn, Geo, locate, regionFor } from '../map/geo';
@@ -29,6 +31,7 @@ export function renderPlaces() {
   const r = route();
   if (r.tab === 'places' && r.sub === 'bucket') return renderBucket();
   if (r.tab === 'places' && r.sub === 'parks') return renderParks();
+  if (r.tab === 'places' && r.sub === 'timeline') return renderTimeline();
   if (r.tab === 'places' && r.sub) return renderPlacePage(r.sub);
   let list = S.places.slice();
   if (pf.tier) list = list.filter((p) => p.tier === pf.tier);
@@ -50,12 +53,12 @@ export function renderPlaces() {
     }}><select id="ps" style="width:130px" .value=${pf.sort} @change=${(e: Event) => {
       pf.sort = (e.target as HTMLSelectElement).value as typeof pf.sort;
       renderPlaces();
-    }}><option value="recent">Most recent</option><option value="rating">Top rated</option><option value="name">A to Z</option></select><button class="btn accent" data-tour="add-place" @click=${() => placeModal(null)}>+ Add place</button></div>${yearBanner()}<div class="chips" style="margin-bottom:14px">${STATUS_CHOICES.map(
+    }}><option value="recent">Most recent</option><option value="rating">Top rated</option><option value="name">A to Z</option></select><button class="btn accent" data-tour="add-place" @click=${() => placeModal(null)}>+ Add place</button></div>${yearBanner()}${backupBanner()}<div class="chips" style="margin-bottom:14px">${STATUS_CHOICES.map(
       (t) => html`<button class="chip${pf.tier === t ? ' on' : ''}" @click=${() => {
         pf.tier = t;
         renderPlaces();
       }}>${t ? TLABEL[t] : 'All'}</button>`,
-    )}<button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'bucket')}>Bucket list ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'parks')}>National parks ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => go('rank')}>Rank ›</button></div>${tagChips(S.places, pf, renderPlaces)}${
+    )}<button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'bucket')}>Bucket list ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'parks')}>National parks ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => go('rank')}>Rank ›</button><button class="chip ghostchip" data-tour="place-lists" @click=${() => goSub('places', 'timeline')}>Timeline ›</button></div>${tagChips(S.places, pf, renderPlaces)}${
       list.length
         ? html`<div class="plist">${list.map((p) => {
             const o = overall(p.ratings);
@@ -80,7 +83,7 @@ export function renderPlaces() {
   );
 }
 
-const newPlace = (): Place => ({
+export const newPlace = (): Place => ({
   id: uid(), type: 'place', name: '', country: '', regionKey: '', regionName: '', lon: null, lat: null, wishlist: false,
   tier: '', firstVisit: '', lastVisit: '', nights: '', ratings: {}, notes: '', tags: [], elo: 1500, matches: 0,
 });

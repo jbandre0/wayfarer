@@ -114,7 +114,16 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .acts{display:flex;gap:8px;margin-top:18px;align-items:center;flex-wrap:wrap}
 .acts .sp{flex:1}
 .acts-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.acts-row a.btn{text-decoration:none}
+.acts-row a.btn,.acts a.btn{text-decoration:none}
+#qadd .medal{background:linear-gradient(#a5402f,#7d281f);color:#fbefc6}
+.qitem{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;background:var(--slip);border:1px solid #6b5231;border-radius:3px;color:var(--ink)}
+.qitem b{display:block;font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.04em}
+.qitem span{display:block;font-family:var(--italic);font-style:italic;font-size:14.5px;color:var(--ink-2)}
+.qitem:hover b{color:var(--seal)}
+.nudge{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin-bottom:12px;border:1px dashed #6b5231;border-radius:3px}
+.nudge .grow{flex:1;min-width:200px}
+.pill.trip{background:#e6d3a0}
+.sharepic{display:block;width:100%;border:1px solid var(--ink)}
 .pill.soon{background:var(--seal);color:#fbefc6;white-space:nowrap;vertical-align:middle}
 .stopn{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--seal);font-family:var(--display);font-size:14px;line-height:1}
 .sl{border:1px solid var(--sepia);border-radius:3px;max-height:150px;overflow:auto;background:rgba(255,248,224,.8)}
@@ -199,6 +208,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
   main .phead .pill{grid-column:2;justify-self:start}
   main .phead h2{font-size:28px}
   .hb{grid-template-columns:84px 1fr 48px}
+  .continents .hb{grid-template-columns:118px 1fr 58px}
   .bar input[type=search]{max-width:none}
 }
 
@@ -479,7 +489,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
   .rseal,.rsp{display:none}
   #nav{flex:1;flex-direction:row;justify-content:space-around;gap:0}
   #nav .rbtn{flex:1;min-width:0;width:auto;padding:2px 0 1px}
-  #gsearch,#status{position:fixed;top:2px;z-index:12;width:48px}
+  #gsearch,#status,#qadd{position:fixed;top:2px;z-index:12;width:48px}
+  #qadd{right:106px;height:42px;justify-content:center;padding:0}
+  #qadd .rl{display:none}
   #gsearch{right:56px}
   #status{right:6px}
   #gsearch .rl,#status .rl{display:none}

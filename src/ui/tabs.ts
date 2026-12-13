@@ -89,7 +89,7 @@ let prev: [string, string] | null = null;
 
 /** "← Places" on a place page: back to National parks or the Bucket list if that is where it was opened from, else Places. */
 export function backToPlaces() {
-  if (prev && prev[0] === 'places' && (prev[1] === 'parks' || prev[1] === 'bucket')) history.back();
+  if (prev && prev[0] === 'places' && (prev[1] === 'parks' || prev[1] === 'bucket' || prev[1] === 'timeline')) history.back();
   else go('places');
 }
 

@@ -12,6 +12,8 @@ import { hideSignIn, showSignIn } from './ui/auth';
 import { initA11y } from './ui/a11y';
 import { initModal } from './ui/modal';
 import { initSearchAll } from './ui/searchAll';
+import { setBackupUser } from './ui/backupBanner';
+import { quickAdd } from './views/quickAdd';
 import { status } from './ui/status';
 import { initTabs, renderAll, renderTab, setInitialTab } from './ui/tabs';
 import { autoTour, setTourUser } from './ui/tour';
@@ -21,6 +23,7 @@ initModal();
 initA11y();
 initTabs();
 initSearchAll();
+$('#qadd').addEventListener('click', quickAdd);
 setInitialTab();
 
 // After every state change: redraw the map (if loaded), then the active tab.
@@ -78,6 +81,7 @@ function startSignedIn(user: User) {
   const s = new SupabaseStore(supabase!, user.id, user.email ?? null, () => S);
   setStore(s);
   setTourUser(user.id);
+  setBackupUser(user.id);
   // The tour waits for the first sync, so it never sits on top of a question about this device's data. On a very slow
   // connection it stops waiting (and stands aside if such a question turns up later).
   // Sync starts at once; the tour waits for both the map and that first sync.

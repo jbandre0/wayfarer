@@ -9,6 +9,9 @@ import { hbars, sec, type Row } from '../ui/bars';
 import { yearBanner } from '../ui/reviewBanner';
 import { go, goSub, route } from '../ui/tabs';
 import { openPlace } from './place';
+import { COUNTRIES } from '../data/countries';
+import { continentProgress } from '../state/continents';
+import { shareMap } from './share';
 import { renderReview } from './review';
 
 let sy = 'all';
@@ -83,6 +86,12 @@ export function renderStats() {
   const lr = counts(T.flatMap((t) => t.languages || []));
   const cr2 = counts(P.map((p) => p.country)).slice(0, 8).map((r): Row => [cn(r[0]), r[1]]);
 
+  const continents = () => {
+    const list = continentProgress(COUNTRIES, (c) => (D.cty[c]?.rank || 0) > 0);
+    if (!list.some((c) => c.visited)) return nothing;
+    return html`<div class="continents">${sec('Countries by continent (all time)', hbars(list.map((c): Row => [c.name, (c.visited / c.total) * 100, c.visited + ' of ' + c.total]), 100))}</div>`;
+  };
+
   // Rank has no menu button, so Stats shows the top of it and the way in.
   const ranking = () => {
     if (!S.places.length) return nothing;
@@ -96,14 +105,14 @@ export function renderStats() {
   };
 
   render(
-    html`<div class="bar"><h2>Stats</h2><select id="sy" style="width:130px" @change=${(e: Event) => {
+    html`<div class="bar"><h2>Stats</h2>${S.places.length ? html`<button class="btn ghost sm" @click=${shareMap}>Share my map</button>` : nothing}<select id="sy" style="width:130px" @change=${(e: Event) => {
       sy = (e.target as HTMLSelectElement).value;
       renderStats();
     }}><option value="all">All time</option>${years.map((y) => html`<option>${y}</option>`)}</select></div>${yearBanner(sy === 'all' ? '' : sy)}<div class="grid"><div class="kpi"><b>${nC}</b><span>countries of ${Geo.sov} (all time)</span></div>${nR ? html`<div class="kpi"><b>${nR}</b><span>states / provinces (all time)</span></div>` : nothing}<div class="kpi"><b>${P.length}</b><span>places visited${sy === 'all' ? '' : ' in ' + sy}</span></div><div class="kpi"><b>${V.length}</b><span>visits${sy === 'all' ? '' : ' in ' + sy}</span></div>${
       nightsTotal ? html`<div class="kpi"><b>${nightsTotal.toLocaleString()}</b><span>nights away${sy === 'all' ? '' : ' in ' + sy}</span></div>` : nothing
     }<div class="kpi"><b>${X.length}</b><span>experiences logged</span></div><div class="kpi"><b>${T.length}</b><span>trips</span></div><div class="kpi"><b>${tripDays}</b><span>days on the road</span></div>${
       spend.map((x) => html`<div class="kpi"><b>${money(x.actual, x.currency)}</b><span>${'spent' + (x.days ? ' · ' + money(x.actual / x.days, x.currency) + ' per day' : '')}</span></div>`)
-    }</div>${ranking()}${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1) + '/10']), 10)) : nothing}${
+    }</div>${continents()}${ranking()}${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1) + '/10']), 10)) : nothing}${
       av.length ? sec('Average rating by trait (all places)', hbars(av, 10)) : nothing
     }${
       sy === 'all' && roadRows.length

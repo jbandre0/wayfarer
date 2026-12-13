@@ -187,6 +187,17 @@ the form. `tripWhen`/`tripDays` (`state/trips.ts`, tested) give the countdown ("
 shows the route bar instead of the parks bar, and other place pins are hidden. A place without coordinates is put at its
 region, else its capital ("placed roughly"). `state/route.ts` (pure, tested) takes hops across the date line the short way.
 
+## Add, "I'm here now", timeline, share picture, reminders
+- "Add" (`#qadd` in the rail, top strip on phones; `views/quickAdd.ts`) opens the place, visit, food and experience forms
+  from any screen; on a place page, visit and food are for that place.
+- "I'm here now" (`views/here.ts`, pure parts in `state/here.ts`) asks for the location only when tapped, offers places
+  within 25 km, else a new one pinned at the nearest listed city (or your position rounded to ~1 km), with a visit today.
+- Timeline `#places/timeline` (`state/timeline.ts`): trips and visits newest first; a dated trip stands for its visits.
+- Stats: "Countries by continent" (continent is the 4th column of `data/countries.ts`) and "Share my map"
+  (`views/share.ts` paints its own canvas from `Geo.a0`; share sheet or save).
+- Backup reminder (`state/backupDue.ts`, `ui/backupBanner.ts`): on Places once there are 5 places and no download in
+  90 days on this device (`detour.backup.<uid>`); "Remind me later" snoozes 30 days.
+
 ## Costs
 A trip has one total (`cost`) and a `currency` (picked from `CURRENCIES`). `state/costs.ts` (pure, tested): `tripCost`,
 `spendByCurrency` (never converted or mixed: Stats and Year in review show one tile per currency). Budgets by category and

@@ -58,7 +58,7 @@ export const Geo = {
   a1ByC: new Map<string, GFeature[]>(),
   a1ByK: new Map<string, GFeature>(),
   /** Names and sovereign count are built in (data/countries.ts), so lists and stats work before the map data loads. */
-  cname: new Map<string, string>(COUNTRIES.map(([c, n]) => [c, n])),
+  cname: new Map<string, string>(COUNTRIES.map(([c, n]) => [c, n] as [string, string])),
   cities: [] as City[],
   ready: false,
   /** count of sovereign countries */

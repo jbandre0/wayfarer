@@ -25,6 +25,7 @@ const STEPS: Step[] = [
   { tab: 'log', target: '[data-tour="add-exp"]', title: 'Log', text: 'Record things you did: a great meal, a hike, a stranger who changed your day.' },
   { tab: 'trips', target: '[data-tour="add-trip"]', title: 'Trips', text: 'Group places into a route, with dates, a journal, what it cost, and a link to your photo album.' },
   { tab: 'stats', target: '[data-tour="nav-stats"]', title: 'Stats', text: 'Your totals. Once you have dated visits, your Year in review is at the top.' },
+  { tab: 'stats', target: '#qadd', title: 'Add from anywhere', text: "A place, a visit, a dish or an experience, from any screen. \"I'm here now\" finds where you are and marks it for today." },
   { tab: 'stats', target: '#gsearch', title: 'Search everything', text: 'Find any place, experience or trip from anywhere. On a keyboard, just press /.' },
   { tab: 'config', target: '[data-tour="backup"]', title: 'Backups and settings', text: 'Download a copy of your data now and then. Your rating traits and currency are here too, and you can take this tour again.' },
 ];

@@ -1,5 +1,7 @@
+import { fmtDate } from '../utils/format';
 import { html, render } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
+import { backupMemo, downloadBackup } from '../ui/backupBanner';
 import { applyBackup, exportData, parseBackup } from '../state/backup';
 import { STORAGE_KEY } from '../constants';
 import { changed, S, store } from '../state/state';
@@ -41,7 +43,7 @@ export function renderSettings() {
     }}>Add</button></div></div><div class="sec"><h3>Default currency</h3><select id="cur" style="max-width:120px" @change=${(e: Event) => {
       S.cfg.currency = (e.target as HTMLSelectElement).value || 'USD';
       store.put(S.cfg);
-    }}>${currencyOptions(S.cfg.currency)}</select></div><div class="sec" data-tour="backup"><h3>Backup</h3><div class="s" style="color:var(--muted);margin-bottom:10px">Your data is saved automatically. A backup file is still worth having.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" @click=${doExport}>Download backup (JSON)</button><button class="btn ghost" @click=${() => {
+    }}>${currencyOptions(S.cfg.currency)}</select></div><div class="sec" data-tour="backup"><h3>Backup</h3><div class="s" style="color:var(--muted);margin-bottom:10px">Your data is saved automatically. A backup file is still worth having.${backupMemo().last ? ' Last downloaded on this device: ' + fmtDate(backupMemo().last!) + '.' : ''}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" @click=${downloadBackup}>Download backup (JSON)</button><button class="btn ghost" @click=${() => {
       const t = exportData();
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => exportModal(t));
     }}>Copy JSON</button><label class="btn ghost" style="cursor:pointer">Restore from file<input type="file" id="imp" accept=".json,application/json" style="display:none" @change=${(e: Event) => {
@@ -116,19 +118,6 @@ async function runImport(j: Backup, replace: boolean): Promise<boolean> {
     toast('Import failed: ' + ((e as Error)?.message || e));
     return false;
   }
-}
-
-function doExport() {
-  const text = exportData();
-  const fn = 'wayfarer-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-  const u = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const l = document.createElement('a');
-  l.href = u;
-  l.download = fn;
-  document.body.appendChild(l);
-  l.click();
-  l.remove();
-  setTimeout(() => URL.revokeObjectURL(u), 2000);
 }
 
 function exportModal(t: string) {
