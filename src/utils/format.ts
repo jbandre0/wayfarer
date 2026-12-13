@@ -43,3 +43,6 @@ export const days = (a: string, b: string) => {
 
 export const splitTags = (s: string) =>
   s.split(',').map((x) => x.trim()).filter(Boolean);
+
+/** Today in local time, as YYYY-MM-DD. */
+export const todayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

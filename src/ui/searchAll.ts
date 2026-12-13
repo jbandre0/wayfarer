@@ -58,7 +58,7 @@ export function openSearch() {
             ? first
               ? html`${group('Places', r.places)}${group('Experiences', r.exps)}${group('Trips', r.trips)}`
               : html`<div class="s" style="color:var(--muted)">Nothing found for “${q.trim()}”.</div>`
-            : html`<div class="s" style="color:var(--muted)">Searches names, notes, tags, journals and words picked up. Press Enter to open the top result.</div>`,
+            : html`<div class="s" style="color:var(--muted)">Searches names, notes, tags, and journals. Press Enter to open the top result.</div>`,
           out,
         );
       };

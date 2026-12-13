@@ -1,10 +1,10 @@
-// Pure: trip costs. A trip has an optional budget per category and a list of expenses. One currency per trip
-// (its own `currency` field); nothing is converted. A trip with no expenses falls back to its old single `cost` total.
+// Pure: trip costs. A trip has one total (`cost`) in its own currency; nothing is converted. Budgets and itemised
+// expenses were removed from the app: what is stored in those columns is only read and written back untouched.
 
 import type { Expense, Trip } from '../types';
 import { days } from '../utils/format';
 
-export const COST_CATS = ['Transport', 'Lodging', 'Food', 'Activities', 'Other'] as const;
+const COST_CATS = ['Transport', 'Lodging', 'Food', 'Activities', 'Other'] as const;
 const CAT_SET = new Set<string>(COST_CATS);
 
 const amount = (v: unknown): number => {
@@ -44,47 +44,19 @@ export function cleanExpenses(v: unknown): Expense[] {
   return out;
 }
 
-export interface CatRow {
-  cat: string;
-  budget: number;
-  actual: number;
-}
-
-export interface TripCosts {
+export interface TripCost {
   currency: string;
-  /** Spent: the sum of expenses, or the old single total when there are none. */
   actual: number;
-  /** Sum of the category budgets. */
-  budget: number;
-  /** Categories that have a budget or spending. Money with no category (old single total) is `Not itemised`. */
-  rows: CatRow[];
-  /** Actual per day of the trip (0 without dates). */
-  perDay: number;
   /** Days the trip lasts (0 without dates). */
   days: number;
-  /** Nothing to show: no budget, no expenses, no total. */
-  empty: boolean;
+  /** Actual per day of the trip (0 without dates). */
+  perDay: number;
 }
 
-export function tripCosts(t: Pick<Trip, 'cost' | 'currency' | 'start' | 'end' | 'budget' | 'expenses'>): TripCosts {
-  const budget = cleanBudget(t.budget);
-  const ex = cleanExpenses(t.expenses);
-  const legacy = amount(t.cost);
-  const spent = new Map<string, number>();
-  for (const e of ex) spent.set(e.cat, (spent.get(e.cat) || 0) + e.amount);
-  const rows: CatRow[] = COST_CATS.filter((c) => budget[c] || spent.get(c)).map((c) => ({ cat: c, budget: budget[c] || 0, actual: spent.get(c) || 0 }));
-  if (!ex.length && legacy) rows.push({ cat: 'Not itemised', budget: 0, actual: legacy });
-  const actual = ex.length ? ex.reduce((a, e) => a + e.amount, 0) : legacy;
+export function tripCost(t: Pick<Trip, 'cost' | 'currency' | 'start' | 'end'>): TripCost {
+  const actual = amount(t.cost);
   const d = days(t.start, t.end);
-  return {
-    currency: (t.currency || '').trim(),
-    actual: Math.round(actual * 100) / 100,
-    budget: Object.values(budget).reduce((a, n) => a + n, 0),
-    rows,
-    perDay: d && actual ? actual / d : 0,
-    days: d,
-    empty: !rows.length,
-  };
+  return { currency: (t.currency || '').trim(), actual, days: d, perDay: d && actual ? actual / d : 0 };
 }
 
 export interface CurrencyTotal {
@@ -98,7 +70,7 @@ export interface CurrencyTotal {
 export function spendByCurrency(trips: Trip[]): CurrencyTotal[] {
   const m = new Map<string, CurrencyTotal>();
   for (const t of trips) {
-    const c = tripCosts(t);
+    const c = tripCost(t);
     if (!c.actual) continue;
     const cur = m.get(c.currency) || { currency: c.currency, actual: 0, days: 0 };
     cur.actual += c.actual;

@@ -7,6 +7,7 @@ import { axesFor } from '../state/parks';
 import { joinMonths, livedText, splitMonths } from '../state/summary';
 import type { Place, Tier, Visit } from '../types';
 import { closeModal, modal } from '../ui/modal';
+import { of10 } from '../ui/bars';
 import { radar } from '../ui/radar';
 import { whenGeo } from '../ui/whenGeo';
 import { flagBox } from '../ui/flag';
@@ -95,16 +96,16 @@ export function renderPlacePage(id: string) {
           )}</div>`
         : nothing}
       ${o || Object.keys(p.ratings || {}).length
-        ? html`<div class="sec"><h3>Ratings${o ? html` · <span class="mono">${o.toFixed(1)}</span>` : nothing}</h3><div class="radar-wrap">${radar(p.ratings, 260, axesFor(p, axes()))}</div>${axesFor(p, axes())
+        ? html`<div class="sec"><h3>Ratings${o ? html` · <span class="mono">${o.toFixed(1)}/10</span>` : nothing}</h3><div class="radar-wrap">${radar(p.ratings, 260, axesFor(p, axes()))}</div>${axesFor(p, axes())
             .filter((a) => p.ratings[a.id] > 0)
-            .map((a) => html`<div class="hb"><span>${a.name}</span><i style="width:${p.ratings[a.id] * 10}%"></i><em class="mono">${p.ratings[a.id]}</em></div>`)}</div>`
+            .map((a) => html`<div class="hb"><span>${a.name}</span><i style="width:${p.ratings[a.id] * 10}%"></i><em class="mono">${p.ratings[a.id]}/10</em></div>`)}</div>`
         : nothing}
       ${p.notes || (p.tags || []).length
         ? html`<div class="sec"><h3>Notes</h3>${p.notes ? html`<div class="notes">${p.notes}</div>` : nothing}${(p.tags || []).length ? html`<div class="chips" style="margin-top:8px">${p.tags.map((t) => html`<span class="chip">${t}</span>`)}</div>` : nothing}</div>`
         : nothing}
       ${exps.length
         ? html`<div class="sec"><h3>Experiences here</h3>${exps.map(
-            (x) => html`<div class="vrow" role="button" tabindex="0" @click=${() => expModal(x)}><div class="grow"><div>${x.title}</div><div class="s">${x.cat}${x.date ? ' · ' + fmtDate(x.date) : ''}</div></div><span class="score mono">${x.rating || '–'}</span></div>`,
+            (x) => html`<div class="vrow" role="button" tabindex="0" @click=${() => expModal(x)}><div class="grow"><div>${x.title}</div><div class="s">${x.cat}${x.date ? ' · ' + fmtDate(x.date) : ''}</div></div><span class="score mono">${x.rating ? of10(x.rating) : '–'}</span></div>`,
           )}</div>`
         : nothing}
       ${trips.length

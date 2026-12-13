@@ -23,8 +23,8 @@ const STEPS: Step[] = [
   { tab: 'places', target: '[data-tour="add-place"]', title: 'Places', text: 'Add a city, a town or any spot. Then open it and add visits: a layover, a day trip, a stay or time lived there. Its status comes from your visits.' },
   { tab: 'places', target: '[data-tour="place-lists"]', title: 'Bucket list, parks and rank', text: 'Plan the places you want to go, tick off national parks, and rank favourites by picking between two at a time.' },
   { tab: 'log', target: '[data-tour="add-exp"]', title: 'Log', text: 'Record things you did: a great meal, a hike, a stranger who changed your day.' },
-  { tab: 'trips', target: '[data-tour="add-trip"]', title: 'Trips', text: 'Group places into a route, with dates, a journal, a budget and spending, and a link to your photo album.' },
-  { tab: 'stats', target: '[data-tour="nav-stats"]', title: 'Stats', text: 'Your totals. Once you have dated visits, a Year in review button appears at the top.' },
+  { tab: 'trips', target: '[data-tour="add-trip"]', title: 'Trips', text: 'Group places into a route, with dates, a journal, what it cost, and a link to your photo album.' },
+  { tab: 'stats', target: '[data-tour="nav-stats"]', title: 'Stats', text: 'Your totals. Once you have dated visits, your Year in review is at the top.' },
   { tab: 'stats', target: '#gsearch', title: 'Search everything', text: 'Find any place, experience or trip from anywhere. On a keyboard, just press /.' },
   { tab: 'config', target: '[data-tour="backup"]', title: 'Backups and settings', text: 'Download a copy of your data now and then. Your rating traits and currency are here too, and you can take this tour again.' },
 ];
@@ -99,6 +99,12 @@ function block(on: boolean) {
   for (const s of ['#rail', 'main']) $(s).inert = on;
 }
 
+/** "Skip tour" (or Escape) means it: do not show it again. Settings still has "Take the tour". */
+function skip() {
+  hide = true;
+  endTour();
+}
+
 function move(by: number) {
   const next = step + by;
   if (next < 0) return;
@@ -121,7 +127,7 @@ function show() {
         <div class="tstep">${step + 1} of ${STEPS.length}</div>
         <label class="thide"><input type="checkbox" .checked=${live(hide)} @change=${(e: Event) => { hide = (e.target as HTMLInputElement).checked; }}> Don't show this again</label>
         <div class="tacts">
-          ${last ? '' : html`<button class="btn ghost sm" @click=${endTour}>Skip tour</button>`}
+          ${last ? '' : html`<button class="btn ghost sm" @click=${skip}>Skip tour</button>`}
           <span class="sp"></span>
           ${step ? html`<button class="btn ghost sm" @click=${() => move(-1)}>Back</button>` : ''}
           <button class="btn accent sm tnext" @click=${() => move(1)}>${last ? 'Done' : 'Next'}</button>
@@ -172,7 +178,7 @@ function follow() {
 function onKey(e: KeyboardEvent) {
   if ($('#modal').classList.contains('on')) return;
   e.stopPropagation();
-  if (e.key === 'Escape') endTour();
+  if (e.key === 'Escape') skip();
   else if (e.key === 'ArrowRight') move(1);
   else if (e.key === 'ArrowLeft') move(-1);
   else if (e.key === '/') e.preventDefault();

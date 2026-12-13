@@ -8,6 +8,7 @@ import { changePasswordModal, signOut } from '../ui/auth';
 import { closeModal, modal } from '../ui/modal';
 import { toast } from '../ui/toast';
 import { startTour } from '../ui/tour';
+import { currencyOptions } from '../ui/currency';
 import { $ } from '../utils/dom';
 import { uid } from '../utils/format';
 import { offlineState, offlineText, resetOfflineCopy } from '../offline';
@@ -37,10 +38,10 @@ export function renderSettings() {
       store.put(S.cfg);
       inp.value = '';
       renderSettings();
-    }}>Add</button></div></div><div class="sec"><h3>Default currency</h3><input type="text" id="cur" .value=${live(S.cfg.currency)} style="max-width:120px" @change=${(e: Event) => {
-      S.cfg.currency = (e.target as HTMLInputElement).value.trim() || 'USD';
+    }}>Add</button></div></div><div class="sec"><h3>Default currency</h3><select id="cur" style="max-width:120px" @change=${(e: Event) => {
+      S.cfg.currency = (e.target as HTMLSelectElement).value || 'USD';
       store.put(S.cfg);
-    }}></div><div class="sec" data-tour="backup"><h3>Backup</h3><div class="s" style="color:var(--muted);margin-bottom:10px">Your data is saved automatically. A backup file is still worth having.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" @click=${doExport}>Download backup (JSON)</button><button class="btn ghost" @click=${() => {
+    }}>${currencyOptions(S.cfg.currency)}</select></div><div class="sec" data-tour="backup"><h3>Backup</h3><div class="s" style="color:var(--muted);margin-bottom:10px">Your data is saved automatically. A backup file is still worth having.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" @click=${doExport}>Download backup (JSON)</button><button class="btn ghost" @click=${() => {
       const t = exportData();
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copied'), () => exportModal(t));
     }}>Copy JSON</button><label class="btn ghost" style="cursor:pointer">Restore from file<input type="file" id="imp" accept=".json,application/json" style="display:none" @change=${(e: Event) => {
@@ -51,7 +52,7 @@ export function renderSettings() {
       r.onload = () => importFile(String(r.result));
       r.readAsText(f);
       inp.value = '';
-    }}></label></div></div><div class="sec"><h3>Storage</h3><div class="s" id="stinfo" style="color:var(--muted)">${storageText()}</div>${localImportButton()}<div class="s" id="offinfo" style="color:var(--muted);margin-top:10px"></div><div class="s" style="color:var(--muted);margin:4px 0 8px">Clears the saved app files, never your data, then reloads and saves them again.</div><button class="btn ghost sm" @click=${() => void resetOfflineCopy()}>Reset offline copy</button></div>`,
+    }}></label></div></div><div class="sec"><h3>Storage</h3><div class="s" id="stinfo" style="color:var(--muted)">${storageText()}</div>${localImportButton()}<div class="s" id="offinfo" style="color:var(--muted);margin-top:10px"></div><div class="s" style="color:var(--muted);margin:4px 0 8px">Clears the saved app files, never your data, then reloads and saves them again.</div><button class="btn ghost sm" @click=${() => void resetOfflineCopy()}>Reset offline copy</button></div><div class="s version">Version ${__BUILD__}</div>`,
     $('#c-config'),
   );
   void offlineState().then((st) => {

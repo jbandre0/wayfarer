@@ -4,6 +4,7 @@ import { CATS } from '../constants';
 import { placeById, removeWithUndo, S, upsert } from '../state/state';
 import type { Experience } from '../types';
 import { closeModal, modal } from '../ui/modal';
+import { of10 } from '../ui/bars';
 import { tagPicker } from '../ui/tagPicker';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
@@ -32,7 +33,7 @@ export function renderLog() {
     }
     const pl = placeById(x.placeId);
     const sub = x.cat + (pl ? ' · ' + pl.name : '') + (x.date ? ' · ' + fmtDate(x.date) : '') + (x.time ? ' ' + x.time : '') + (x.score ? ' · ' + x.score : '');
-    rows.push(html`<div class="card" role="button" tabindex="0" @click=${() => expModal(S.exps.find((e) => e.id === x.id))}><div class="grow"><div class="t">${x.title}</div><div class="s">${sub}</div></div><div class="score mono">${x.rating ? x.rating : '–'}</div></div>`);
+    rows.push(html`<div class="card" role="button" tabindex="0" @click=${() => expModal(S.exps.find((e) => e.id === x.id))}><div class="grow"><div class="t">${x.title}</div><div class="s">${sub}</div></div><div class="score mono">${x.rating ? of10(x.rating) : '–'}</div></div>`);
   });
   render(
     html`<div class="bar"><h2>Experience log</h2><input type="search" id="eq" placeholder="Search" style="width:180px" .value=${live(ef.q)} @input=${(e: Event) => {

@@ -85,7 +85,7 @@ export function searchAll(
       s.trips.map((t): Hit => ({
         kind: 'trip',
         item: t,
-        score: score(q, words, t.name, [t.notes, t.words, t.transport, (t.languages || []).join(' ')].join(' ')),
+        score: score(q, words, t.name, [t.notes, t.transport, (t.languages || []).join(' ')].join(' ')),
       })),
     ),
   };

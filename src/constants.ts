@@ -1,5 +1,8 @@
 import type { Axis, Status, Tier } from './types';
 
+/** Offered in the currency pickers (a value you already use stays selectable). */
+export const CURRENCIES = ['USD', 'EUR', 'GBP', 'SEK', 'NOK', 'DKK', 'ISK', 'CHF', 'CAD', 'AUD', 'NZD', 'JPY', 'CNY', 'HKD', 'SGD', 'KRW', 'THB', 'VND', 'IDR', 'INR', 'AED', 'ILS', 'TRY', 'EGP', 'MAD', 'ZAR', 'PLN', 'CZK', 'HUF', 'MXN', 'BRL', 'ARS', 'COP', 'PEN', 'CLP'];
+
 export const TIERS: { id: Tier; label: string; rank: number }[] = [
   { id: 'layover', label: 'Layover', rank: 1 },
   { id: 'day', label: 'Day trip', rank: 2 },

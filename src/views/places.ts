@@ -15,6 +15,8 @@ import { openPlace, renderPlacePage } from './place';
 import { closeModal, modal } from '../ui/modal';
 import { radar } from '../ui/radar';
 import { whenGeo } from '../ui/whenGeo';
+import { yearBanner } from '../ui/reviewBanner';
+import { of10 } from '../ui/bars';
 import { tagPicker } from '../ui/tagPicker';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
@@ -48,7 +50,7 @@ export function renderPlaces() {
     }}><select id="ps" style="width:130px" .value=${pf.sort} @change=${(e: Event) => {
       pf.sort = (e.target as HTMLSelectElement).value as typeof pf.sort;
       renderPlaces();
-    }}><option value="recent">Most recent</option><option value="rating">Top rated</option><option value="name">A to Z</option></select><button class="btn accent" data-tour="add-place" @click=${() => placeModal(null)}>+ Add place</button></div><div class="chips" style="margin-bottom:14px">${STATUS_CHOICES.map(
+    }}><option value="recent">Most recent</option><option value="rating">Top rated</option><option value="name">A to Z</option></select><button class="btn accent" data-tour="add-place" @click=${() => placeModal(null)}>+ Add place</button></div>${yearBanner()}<div class="chips" style="margin-bottom:14px">${STATUS_CHOICES.map(
       (t) => html`<button class="chip${pf.tier === t ? ' on' : ''}" @click=${() => {
         pf.tier = t;
         renderPlaces();
@@ -65,7 +67,7 @@ export function renderPlaces() {
               (nv > 1 ? ' · ' + nv + ' visits' : '');
             return html`<div class="card" role="button" tabindex="0" @click=${() => openPlace(p.id)}>${flagBox(p.country)}<div class="grow"><div class="t">${p.name}</div><div class="s">${sub}</div></div><div class="side">${
               p.tier ? html`<span class="pill ${p.tier === 'want' ? 'want' : 't-' + p.tier}">${TLABEL[p.tier]}</span>` : nothing
-            }<div class="score mono">${o ? o.toFixed(1) : '–'}</div></div></div>`;
+            }<div class="score mono">${o ? of10(o.toFixed(1)) : '–'}</div></div></div>`;
           })
         : S.places.length
           ? html`<div class="empty">No places match these filters.</div>`

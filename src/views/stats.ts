@@ -6,6 +6,7 @@ import { days, overall, yearOf } from '../utils/format';
 import { livedText } from '../state/summary';
 import { money, spendByCurrency } from '../state/costs';
 import { hbars, sec, type Row } from '../ui/bars';
+import { yearBanner } from '../ui/reviewBanner';
 import { go, goSub, route } from '../ui/tabs';
 import { openPlace } from './place';
 import { renderReview } from './review';
@@ -49,6 +50,12 @@ export function renderStats() {
     .reverse()
     .map((y): Row => [y, S.visits.filter((v) => yearOf(v.start || v.end) === y).length])
     .filter((r) => r[1] > 0);
+  // Years with no days away are left out: a row of zero says nothing.
+  const roadRows = years
+    .slice()
+    .reverse()
+    .map((y): Row => [y, S.trips.filter((t) => yearOf(t.start) === y).reduce((a, t) => a + days(t.start, t.end), 0)])
+    .filter((r) => r[1] > 0);
   const X = S.exps.filter((x) => inY(x.date));
   const T = S.trips.filter((t) => inY(t.start));
   const nC = Object.keys(D.cty).filter((c) => D.cty[c].rank > 0 && isSovereign(c)).length;
@@ -64,7 +71,7 @@ export function renderStats() {
     .map((a): Row => {
       const v = S.places.map((p) => p.ratings && p.ratings[a.id]).filter(Boolean) as number[];
       const mean = v.length ? v.reduce((x, y) => x + y, 0) / v.length : 0;
-      return [a.name, mean, v.length ? mean.toFixed(1) : '–'];
+      return [a.name, mean, v.length ? mean.toFixed(1) + '/10' : '–'];
     })
     .filter((r) => r[1] > 0);
   const counts = (items: string[]): Row[] => {
@@ -89,18 +96,18 @@ export function renderStats() {
   };
 
   render(
-    html`<div class="bar"><h2>Stats</h2>${years.length ? html`<button class="btn ghost sm" @click=${() => goSub('stats', sy !== 'all' ? sy : years[0])}>Year in review</button>` : nothing}<select id="sy" style="width:130px" @change=${(e: Event) => {
+    html`<div class="bar"><h2>Stats</h2><select id="sy" style="width:130px" @change=${(e: Event) => {
       sy = (e.target as HTMLSelectElement).value;
       renderStats();
-    }}><option value="all">All time</option>${years.map((y) => html`<option>${y}</option>`)}</select></div><div class="grid"><div class="kpi"><b>${nC}</b><span>countries of ${Geo.sov} (all time)</span></div><div class="kpi"><b>${nR}</b><span>states / provinces (all time)</span></div><div class="kpi"><b>${P.length}</b><span>places visited${sy === 'all' ? '' : ' in ' + sy}</span></div><div class="kpi"><b>${V.length}</b><span>visits${sy === 'all' ? '' : ' in ' + sy}</span></div>${
+    }}><option value="all">All time</option>${years.map((y) => html`<option>${y}</option>`)}</select></div>${yearBanner(sy === 'all' ? '' : sy)}<div class="grid"><div class="kpi"><b>${nC}</b><span>countries of ${Geo.sov} (all time)</span></div>${nR ? html`<div class="kpi"><b>${nR}</b><span>states / provinces (all time)</span></div>` : nothing}<div class="kpi"><b>${P.length}</b><span>places visited${sy === 'all' ? '' : ' in ' + sy}</span></div><div class="kpi"><b>${V.length}</b><span>visits${sy === 'all' ? '' : ' in ' + sy}</span></div>${
       nightsTotal ? html`<div class="kpi"><b>${nightsTotal.toLocaleString()}</b><span>nights away${sy === 'all' ? '' : ' in ' + sy}</span></div>` : nothing
     }<div class="kpi"><b>${X.length}</b><span>experiences logged</span></div><div class="kpi"><b>${T.length}</b><span>trips</span></div><div class="kpi"><b>${tripDays}</b><span>days on the road</span></div>${
       spend.map((x) => html`<div class="kpi"><b>${money(x.actual, x.currency)}</b><span>${'spent' + (x.days ? ' · ' + money(x.actual / x.days, x.currency) + ' per day' : '')}</span></div>`)
-    }</div>${ranking()}${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1)]), 10)) : nothing}${
+    }</div>${ranking()}${top.length ? sec('Top rated places', hbars(top.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1) + '/10']), 10)) : nothing}${
       av.length ? sec('Average rating by trait (all places)', hbars(av, 10)) : nothing
     }${
-      sy === 'all' && years.length
-        ? sec('Days on the road by year', hbars(years.slice().reverse().map((y): Row => [y, S.trips.filter((t) => yearOf(t.start) === y).reduce((a, t) => a + days(t.start, t.end), 0)])))
+      sy === 'all' && roadRows.length
+        ? sec('Days on the road by year', hbars(roadRows))
         : nothing
     }${nightsRows.length ? sec('Nights by country' + (sy === 'all' ? '' : ' in ' + sy), hbars(nightsRows)) : nothing}${
       livedRows.length ? sec('Time lived by country' + (sy === 'all' ? '' : ' (visits in ' + sy + ')'), hbars(livedRows)) : nothing

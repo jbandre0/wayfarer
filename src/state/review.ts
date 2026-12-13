@@ -188,3 +188,18 @@ export function reviewText(r: Review, countryName: (c: string) => string): strin
   if (r.sleptMost) lines.push(`Most nights: ${r.sleptMost.place.name} (${r.sleptMost.nights}).`);
   return lines.join('\n');
 }
+
+/**
+ * Which year the "Year in review" banner offers: in December the year ending, in January the one just ended
+ * (both prominent), otherwise the latest year with anything in it. `chosen` is the year picked on Stats.
+ */
+export function reviewBanner(d: ReviewData, today: string, chosen = ''): { year: string; prominent: boolean } | null {
+  const now = today.slice(0, 4);
+  const years = reviewYears(d).filter((y) => y <= now);
+  if (!years.length) return null;
+  const month = Number(today.slice(5, 7));
+  const season = month === 12 ? now : month === 1 ? String(Number(now) - 1) : '';
+  if (chosen) return { year: chosen, prominent: chosen === season };
+  if (years.includes(season)) return { year: season, prominent: true };
+  return { year: years[0], prominent: false };
+}

@@ -80,7 +80,7 @@ export function renderReview(year: string) {
                   html`<div class="vrow" role="button" tabindex="0" @click=${() => openPlace(r.sleptMost!.place.id)}><div class="grow"><div>${r.sleptMost.place.name}</div><div class="s">${cn(r.sleptMost.place.country)}</div></div><b class="mono">${plural(r.sleptMost.nights, 'night')}</b></div>`,
                 ])
               : nothing}
-            ${r.topRated.length ? sec('Best-rated places', hbars(r.topRated.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1)]), 10)) : nothing}
+            ${r.topRated.length ? sec('Best-rated places', hbars(r.topRated.map((p): Row => [p.name, overall(p.ratings), overall(p.ratings).toFixed(1) + '/10']), 10)) : nothing}
             ${r.trips.length
               ? sec('Trips', r.trips.map((t) => {
                   const d = days(t.start, t.end);

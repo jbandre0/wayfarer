@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanBudget, cleanExpenses, spendByCurrency, tripCosts } from '../src/state/costs';
+import { cleanBudget, cleanExpenses, spendByCurrency, tripCost } from '../src/state/costs';
 import { rowToTrip, tripToRow } from '../src/state/rows';
 import { yearReview } from '../src/state/review';
 import type { Trip } from '../src/types';
@@ -22,30 +22,13 @@ describe('cleaning', () => {
   });
 });
 
-describe('tripCosts', () => {
-  it('sums expenses by category against the budget, and divides by days', () => {
-    const c = tripCosts(trip({ budget: { Food: 100, Lodging: 500 }, expenses: [
-      { id: '1', date: '', cat: 'Food', note: '', amount: 60 }, { id: '2', date: '', cat: 'Food', note: '', amount: 70 }, { id: '3', date: '', cat: 'Transport', note: '', amount: 30 },
-    ] }));
-    expect(c.actual).toBe(160);
-    expect(c.budget).toBe(600);
-    expect(c.rows).toEqual([
-      { cat: 'Transport', budget: 0, actual: 30 },
-      { cat: 'Lodging', budget: 500, actual: 0 },
-      { cat: 'Food', budget: 100, actual: 130 },
-    ]);
-    expect(c.days).toBe(10);
-    expect(c.perDay).toBe(16);
+describe('tripCost', () => {
+  it('is the single total, divided by days', () => {
+    expect(tripCost(trip({ cost: '1250.5' }))).toEqual({ currency: 'SEK', actual: 1250.5, days: 10, perDay: 125.05 });
+    expect(tripCost(trip({ cost: 50, start: '', end: '' })).perDay).toBe(0);
   });
-  it('falls back to the old single total when there are no expenses', () => {
-    const c = tripCosts(trip({ cost: '1250.5' }));
-    expect(c.actual).toBe(1250.5);
-    expect(c.rows).toEqual([{ cat: 'Not itemised', budget: 0, actual: 1250.5 }]);
-  });
-  it('ignores the old total once expenses exist, and is empty with nothing', () => {
-    expect(tripCosts(trip({ cost: 999, expenses: [{ id: '1', date: '', cat: 'Food', note: '', amount: 10 }] })).actual).toBe(10);
-    expect(tripCosts(trip()).empty).toBe(true);
-    expect(tripCosts(trip({ cost: 50, start: '', end: '' })).perDay).toBe(0);
+  it('leaves stored itemised expenses out', () => {
+    expect(tripCost(trip({ expenses: [{ id: '1', date: '', cat: 'Food', note: '', amount: 10 }] })).actual).toBe(0);
   });
 });
 

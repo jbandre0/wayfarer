@@ -149,7 +149,7 @@ place form all need them.
 
 ## Guided tour
 `ui/tour.ts` rings one button at a time and explains it in a box beside it; `ui/tourPlace.ts` (pure, tested) places the box.
-It opens on every app start until "Don't show this again" is ticked when it closes, stored per device and account in
+It opens on every app start until it is skipped, or "Don't show this again" is ticked when it closes, stored per device and account in
 localStorage `detour.tour.<uid>` (`detour.tour.local` in Local mode). Replay: Settings > "Take the tour". It waits for the
 first sync (8 s at most) and stands aside while `#modal` is open, so it never covers the "save this device's data?" question.
 Steps are in `STEPS`; their targets are `data-tour` attributes or ids. If you move or rename one of those buttons, update
@@ -171,7 +171,7 @@ under the wishlist box. Saves on every change. The controls bind with `live()` o
 reuses its dropdowns for the next place and would keep the value just chosen.
 
 ## Year in review
-Stats has a "Year in review" button -> `#stats/<year>` (`views/review.ts`, calculations in pure `state/review.ts`, tested).
+A banner on Places and Stats (`ui/reviewBanner.ts`, year chosen by pure `reviewBanner`: prominent in December and January) opens `#stats/<year>` (`views/review.ts`, calculations in pure `state/review.ts`, tested).
 Same rules as Stats where they overlap (a visit belongs to a year if it starts or ends in it; a trip if it starts in it),
 with two deliberate differences: nights are shared out across New Year by the days in each year (`nightsIn`), and "new"
 countries/regions are those never visited, by a dated visit, in an earlier year. Distance is straight lines between the
@@ -179,12 +179,15 @@ stops of that year's trips ("about", only for places with coordinates). Share us
 then a box with the text selected. `ui/bars.ts` holds the shared `hbars`/`sec`. Spend per currency is shown there too (see Costs).
 
 ## Costs
-A `Trip` has optional `budget` (`{category: amount}`) and `expenses` (`[{id, date, cat, note, amount}]`), both JSON columns on
-`detour_trips` (0008). Categories are fixed in `COST_CATS` (Transport, Lodging, Food, Activities, Other); anything else becomes Other.
-`state/costs.ts` (pure, tested): `cleanBudget`/`cleanExpenses` (used by `rows.ts`, empty is stored as null), `tripCosts` (actual =
-sum of expenses; with no expenses it falls back to the old single `cost` total, shown as "Not itemised"), `spendByCurrency`
-(one currency per trip, never converted or mixed: Stats and Year in review show one tile per currency). `views/costs.ts`:
-`costsEditor` (section of the trip editor, saved with the trip's Save) and `costSummary` (bars, budget tick, over-budget in `--seal`).
+A trip has one total (`cost`) and a `currency` (picked from `CURRENCIES`). `state/costs.ts` (pure, tested): `tripCost`,
+`spendByCurrency` (never converted or mixed: Stats and Year in review show one tile per currency). Budgets by category and
+itemised expenses were removed on purpose (not used), as was the "words and phrases" trip field: `Trip.budget`,
+`expenses` and `words` are still read, written back and backed up untouched, just not shown. Don't add the UI back.
+
+## Small things
+Trips list: Upcoming then Past (`state/trips.ts`). Ratings display with their scale (`of10` in `ui/bars.ts`). "Skip tour"
+and Escape mean "don't show again". Settings shows the build (`__BUILD__`, set in `vite.config.ts`). The page title names
+the tab or place.
 
 ## National Parks
 The 63 parks (the official "National Park" designation only, not other NPS sites) are static data in `src/data/parks.ts`

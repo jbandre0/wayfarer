@@ -9,6 +9,7 @@ import { renderSettings } from '../views/settings';
 import { renderStats } from '../views/stats';
 import { renderTrips } from '../views/trips';
 import { $, $$ } from '../utils/dom';
+import { S } from '../state/state';
 import { ICONS } from './icons';
 
 export const TABS: [string, string][] = [
@@ -50,6 +51,9 @@ export function goSub(t: string, s: string) {
 
 /** Re-render the active tab only (called after every state change). */
 export function renderTab() {
+  // Browser history and bookmarks say which page it is.
+  const place = tab === 'places' && sub ? S.places.find((p) => p.id === sub)?.name : '';
+  document.title = (place || TABS.find((t) => t[0] === tab)![1]) + ' · Wayfarer';
   if (tab === 'places') renderPlaces();
   else if (tab === 'log') renderLog();
   else if (tab === 'trips') renderTrips();

@@ -152,11 +152,19 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .sec h3{font-size:15px;letter-spacing:.13em;color:var(--ink-2);text-transform:uppercase;margin:0 0 18px;padding-bottom:8px;position:relative;
   background:linear-gradient(90deg,transparent,var(--sepia) 12%,var(--sepia) 88%,transparent) bottom/100% 1px no-repeat}
 .sec h3::after{content:"❖";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:12px;line-height:1;color:var(--sepia);background:#f0e3bd;padding:0 8px;letter-spacing:0}
-.hb{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.hb{display:grid;grid-template-columns:130px 1fr 56px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
 .hb i{display:block;height:9px;background:linear-gradient(90deg,#c9a24d,#7c5d27);box-shadow:0 0 0 1px rgba(60,40,15,.45);min-width:2px}
 .hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb em{font-style:normal;color:var(--ink-2);text-align:right}
 .mono{font-variant-numeric:tabular-nums}
+.of10{font-size:.55em;opacity:.75;margin-left:1px}
+.rvbanner{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:9px 16px;text-align:left;cursor:pointer;color:var(--ink);background:var(--slip);border:1px solid var(--brass-d);border-radius:3px;font-family:var(--display);font-size:17px;letter-spacing:.04em}
+.rvbanner:hover{border-color:var(--seal)}
+.rvbanner .grow{flex:1;min-width:0}
+.rvbanner b{font-weight:400}
+.rvbanner small{display:block;font-family:var(--italic);font-style:italic;font-size:15px;letter-spacing:0;color:var(--ink-2)}
+.rvbanner.big{padding:16px 18px;font-size:24px;border-width:2px;box-shadow:var(--frame),0 2px 8px rgba(50,30,10,.35)}
+.version{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
 .grp{font-family:var(--display);font-size:19px;letter-spacing:.08em;margin:20px 0 8px;color:var(--ink-2)}
 
 /* ---- Flag plaques, card sides, month headings ---- */
@@ -185,7 +193,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
   main .phead .flagbox{grid-row:1 / span 2}
   main .phead .pill{grid-column:2;justify-self:start}
   main .phead h2{font-size:28px}
-  .hb{grid-template-columns:84px 1fr 30px}
+  .hb{grid-template-columns:84px 1fr 48px}
   .bar input[type=search]{max-width:none}
 }
 
@@ -427,29 +435,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 #dial:has(#plaque[hidden]) .dialbtn svg{margin-bottom:0}
 
 /* Costs (trip editor + trip cards) */
-.over{color:var(--seal)}
-.costsum{margin:8px 0 12px}
-.cs-head{font-size:15px;margin-bottom:6px;color:var(--ink-2)}
-.cs-head b{color:var(--ink);font-size:18px}
-.cs-head b.over{color:var(--seal)}
-.cb{display:grid;grid-template-columns:100px 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:15px}
-.cb em{font-style:normal;color:var(--ink-2);text-align:right}
-.cb em.over{color:var(--seal)}
-.cbar{position:relative;height:9px}
-.cbar i{display:block;height:9px;background:linear-gradient(90deg,#c9a24d,#7c5d27);box-shadow:0 0 0 1px rgba(60,40,15,.45);min-width:2px}
-.cbar i.over{background:linear-gradient(90deg,#b5483a,#7a2418)}
-.cbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);text-decoration:none}
-.budgetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:6px}
-.budgetgrid label{font-family:var(--display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
-.exlist{margin-bottom:6px}
-.exrow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px dotted rgba(91,70,48,.45);font-size:15px}
-.exrow:first-child{border-top:0}
-.exrow .exd{color:var(--ink-2);font-size:13px;min-width:56px}
-.exrow .exc{font-size:13px;color:var(--ink-2);min-width:70px}
-.exrow .exn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.exadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.exadd input[type=text]{grid-column:1/-1}
-.exadd .btn{justify-self:start}
 
 /* National parks checklist */
 .np-head{display:flex;align-items:baseline;gap:10px;font-size:18px;color:var(--ink-2)}

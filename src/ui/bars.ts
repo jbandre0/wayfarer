@@ -11,5 +11,8 @@ export const hbars = (rows: Row[], max?: number) => {
   );
 };
 
+/** A rating with its scale: 8.0/10. */
+export const of10 = (n: string | number) => html`${n}<small class="of10">/10</small>`;
+
 /** A ledger section: heading with the ornament rule, then the body. */
 export const sec = (title: string, body: TemplateResult | TemplateResult[]) => html`<div class="sec"><h3>${title}</h3>${body}</div>`;

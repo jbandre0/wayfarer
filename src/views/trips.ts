@@ -9,29 +9,33 @@ import { newVisit, openPlace, saveVisit } from './place';
 import { closeModal, modal } from '../ui/modal';
 import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
-import { days, fmtDate, splitTags, uid } from '../utils/format';
+import { days, fmtDate, splitTags, todayStr, uid } from '../utils/format';
 import { ICONS } from '../ui/icons';
 import { cleanLink, LINK_ERROR, linkLabel, safeHref } from '../utils/links';
-import { money, tripCosts } from '../state/costs';
-import { costsEditor } from './costs';
+import { money, tripCost } from '../state/costs';
+import { splitTrips } from '../state/trips';
+import { currencyOptions } from '../ui/currency';
 
 export function renderTrips() {
-  const list = S.trips.slice().sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+  const { upcoming, past } = splitTrips(S.trips, todayStr());
+  const list = [...upcoming, ...past];
   render(
     html`<div class="bar"><h2>Trips</h2><button class="btn accent" data-tour="add-trip" @click=${() => tripModal()}>+ New trip</button></div>${
-      list.length ? nothing : html`<div class="empty">No trips yet. A trip groups places, dates, spending, languages used and a journal.</div>`
-    }${list.map((t) => {
+      list.length ? nothing : html`<div class="empty">No trips yet. A trip groups places, dates, cost, languages used and a journal.</div>`
+    }${list.map((t, i) => {
+      // Headings only when there is something coming up; otherwise it is just the list.
+      const head = !upcoming.length ? '' : i === 0 ? 'Upcoming' : i === upcoming.length ? 'Past' : '';
       const d = days(t.start, t.end);
       const names = (t.placeIds || []).map((id) => placeById(id)?.name).filter(Boolean) as string[];
       const when = fmtDate(t.start) + (t.end ? ' to ' + fmtDate(t.end) : '') + (d ? ' · ' + d + ' day' + (d > 1 ? 's' : '') : '');
       const album = safeHref(t.photoUrl);
-      const c = tripCosts(t);
+      const c = tripCost(t);
       const route = names.length ? names.slice(0, 4).join(' → ') + (names.length > 4 ? ' +' + (names.length - 4) : '') : '';
-      return html`<div class="card" role="button" tabindex="0" @click=${() => tripModal(S.trips.find((x) => x.id === t.id))}><div class="grow"><div class="t">${t.name}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
+      return html`${head ? html`<div class="grp">${head}</div>` : nothing}<div class="card" role="button" tabindex="0" @click=${() => tripModal(S.trips.find((x) => x.id === t.id))}><div class="grow"><div class="t">${t.name}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
         album ? html`<a class="albumlink" href=${album} target="_blank" rel="noopener noreferrer" @click=${(e: Event) => e.stopPropagation()}>${ICONS.photos}${linkLabel(album)}</a>` : nothing
       }</div>${
         c.actual
-          ? html`<div class="s mono" style="text-align:right"><div class=${c.budget && c.actual > c.budget ? 'over' : ''}>${money(c.actual, c.currency)}</div>${c.budget ? html`<div>of ${money(c.budget, c.currency)}</div>` : nothing}${c.perDay ? html`<div>${money(c.perDay, c.currency)}/day</div>` : nothing}</div>`
+          ? html`<div class="s mono" style="text-align:right"><div>${money(c.actual, c.currency)}</div>${c.perDay ? html`<div>${money(c.perDay, c.currency)}/day</div>` : nothing}</div>`
           : nothing
       }</div>`;
     })}`,
@@ -48,14 +52,12 @@ export function tripModal(existing?: Trip | null) {
   );
   const ps = S.places.slice().sort((a, b) => a.name.localeCompare(b.name));
   modal(
-    html`<h2>${isNew ? 'New trip' : 'Edit trip'}</h2><div class="f"><label>Name</label><input type="text" id="tn" .value=${t.name} placeholder="Morocco, summer 2027"></div><div class="two"><div class="f"><label>Start</label><input type="date" id="ts" .value=${t.start}></div><div class="f"><label>End</label><input type="date" id="te" .value=${t.end}></div></div><div class="f"><label>Route</label><div class="s" style="color:var(--muted);font-size:13px;margin-bottom:6px">Drag ⠿ (or use ▲▼) to put the stops in order. Pick how long you were at each stop to log it as a visit.</div><div id="itin"></div><div class="addstop"><input type="search" id="tadd" placeholder="Add a place to this trip…" autocomplete="off"><div class="sl" id="tadds" style="display:none"></div></div></div><div class="f"><label>Photo album link (optional)</label><input type="text" id="tphoto" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" .value=${t.photoUrl ?? ''} placeholder="Paste a Google Photos or Apple Photos link"></div><div class="two"><div class="f"><label>Total cost (when no expenses)</label><input type="number" id="tc" min="0" step="any" .value=${String(t.cost ?? '')}></div><div class="f"><label>Currency</label><input type="text" id="tcur" .value=${t.currency ?? ''}></div></div><div id="tcosts"></div><div class="f"><label>Transport</label><input type="text" id="tt" .value=${t.transport ?? ''} placeholder="Flights, trains, rental car…"></div><div class="f"><label>Languages used (comma separated)</label><input type="text" id="tl" .value=${(t.languages || []).join(', ')}></div><div class="f"><label>Words and phrases picked up</label><textarea id="tw" .value=${t.words ?? ''}></textarea></div><div class="f"><label>Journal</label><textarea id="tj" style="min-height:120px" .value=${t.notes ?? ''}></textarea></div><div id="tx"></div><div class="acts">${
+    html`<h2>${isNew ? 'New trip' : 'Edit trip'}</h2><div class="f"><label>Name</label><input type="text" id="tn" .value=${t.name} placeholder="Morocco, summer 2027"></div><div class="two"><div class="f"><label>Start</label><input type="date" id="ts" .value=${t.start}></div><div class="f"><label>End</label><input type="date" id="te" .value=${t.end}></div></div><div class="f"><label>Route</label><div class="s" style="color:var(--muted);font-size:13px;margin-bottom:6px">Drag ⠿ (or use ▲▼) to put the stops in order. Pick how long you were at each stop to log it as a visit.</div><div id="itin"></div><div class="addstop"><input type="search" id="tadd" placeholder="Add a place to this trip…" autocomplete="off"><div class="sl" id="tadds" style="display:none"></div></div></div><div class="f"><label>Photo album link (optional)</label><input type="text" id="tphoto" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" .value=${t.photoUrl ?? ''} placeholder="Paste a Google Photos or Apple Photos link"></div><div class="two"><div class="f"><label>Total cost</label><input type="number" id="tc" min="0" step="any" .value=${String(t.cost ?? '')}></div><div class="f"><label>Currency</label><select id="tcur">${currencyOptions(t.currency ?? '')}</select></div></div><div class="f"><label>Transport</label><input type="text" id="tt" .value=${t.transport ?? ''} placeholder="Flights, trains, rental car…"></div><div class="f"><label>Languages used (comma separated)</label><input type="text" id="tl" .value=${(t.languages || []).join(', ')}></div><div class="f"><label>Journal</label><textarea id="tj" style="min-height:120px" .value=${t.notes ?? ''}></textarea></div><div id="tx"></div><div class="acts">${
       isNew ? nothing : html`<button class="btn danger" id="tdel">Delete</button>`
     }<span class="sp"></span><button class="btn ghost" id="tcancel">Cancel</button><button class="btn accent" id="tsave">Save</button></div>`,
     (box) => {
       const g = <T extends HTMLElement = HTMLInputElement>(id: string) => $<T>('#' + id, box);
       const itin = itinerary(box, t);
-      const costs = costsEditor(g('tcosts'), t, () => ({ currency: g('tcur').value, start: g('ts').value, end: g('te').value, cost: g('tc').value }));
-      for (const id of ['tc', 'tcur', 'ts', 'te']) g(id).addEventListener('change', costs.refresh);
       const during = () => {
         const a = g('ts').value, b = g('te').value;
         if (!a || !b) {
@@ -65,7 +67,7 @@ export function tripModal(existing?: Trip | null) {
         const l = S.exps.filter((x) => x.date >= a && x.date <= b).sort((p, q) => p.date.localeCompare(q.date));
         render(
           l.length
-            ? html`<div class="lbl">Logged during these dates</div>${l.map((x) => html`<div style="font-size:14px;margin:3px 0">${fmtDate(x.date) + ' · ' + x.title + (x.rating ? ' (' + x.rating + ')' : '')}</div>`)}`
+            ? html`<div class="lbl">Logged during these dates</div>${l.map((x) => html`<div style="font-size:14px;margin:3px 0">${fmtDate(x.date) + ' · ' + x.title + (x.rating ? ' (' + x.rating + '/10)' : '')}</div>`)}`
             : nothing,
           g('tx'),
         );
@@ -92,13 +94,9 @@ export function tripModal(existing?: Trip | null) {
         t.end = g('te').value;
         t.placeIds = itin.stops();
         t.cost = g('tc').value;
-        t.currency = g('tcur').value.trim();
-        const c = costs.read();
-        t.budget = c.budget;
-        t.expenses = c.expenses;
+        t.currency = g<HTMLSelectElement>('tcur').value;
         t.transport = g('tt').value;
         t.languages = splitTags(g('tl').value);
-        t.words = g<HTMLTextAreaElement>('tw').value;
         t.notes = g<HTMLTextAreaElement>('tj').value;
         upsert('trips', t);
         const logged = itin.saveVisits(t);
