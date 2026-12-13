@@ -7,6 +7,9 @@ import { Geo, isSovereign } from './geo';
 import { M, type ColorMode, type ViewMode } from './mapState';
 import { draw } from './render';
 import { PARK_JUMPS, zoomToBox } from './parkLayer';
+import { refreshRoute } from './route';
+import { routeBox } from '../state/route';
+import { goSub } from '../ui/tabs';
 import { parkProgress } from '../state/parks';
 
 const VIEWS: [ViewMode, string][] = [['regions', 'Regions'], ['countries', 'Countries']];
@@ -131,8 +134,13 @@ export function renderView() {
     $('#dial'),
   );
   const pp = parkProgress(S.places);
+  refreshRoute();
+  const route = M.route;
+  const rough = route?.stops.filter((s) => s.approx).length ?? 0;
   render(
-    V.parks
+    route
+      ? html`<span class="pb-count">${route.name}${rough ? html`<small> · ${rough} ${rough === 1 ? 'stop' : 'stops'} placed roughly</small>` : nothing}</span><span class="pb-jumps wraps"><button class="chip" @click=${() => zoomToBox(routeBox(route.stops))}>Whole route</button><button class="chip" @click=${() => goSub('trips', route.tripId)}>Back to trip</button><button class="chip ghostchip" @click=${() => { M.route = null; renderView(); }}>Clear route</button></span>`
+      : V.parks
       ? html`<span class="pb-count"><b>${pp.been}</b> of ${pp.total} national parks</span><span class="pb-jumps">${PARK_JUMPS.map(([name, box]) => html`<button class="chip" @click=${() => zoomToBox(box)}>${name}</button>`)}<button class="chip ghostchip" @click=${() => setParks(false)}>Hide parks</button></span>`
       : nothing,
     $('#parkbar'),

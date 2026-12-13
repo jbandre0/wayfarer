@@ -20,7 +20,7 @@ import { expModal } from './log';
 import { foodSection } from './food';
 import { isFood } from '../state/food';
 import { placeModal } from './places';
-import { tripModal } from './trips';
+import { openTrip } from './trip';
 import { cleanLink, LINK_ERROR, linkLabel, safeHref } from '../utils/links';
 import { ICONS } from '../ui/icons';
 
@@ -110,7 +110,7 @@ export function renderPlacePage(id: string) {
         : nothing}
       ${trips.length
         ? html`<div class="sec"><h3>Trips</h3>${trips.map(
-            (t) => html`<div class="vrow" role="button" tabindex="0" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${dateRange(t.start, t.end)}</div></div></div>`,
+            (t) => html`<div class="vrow" role="button" tabindex="0" @click=${() => openTrip(t.id)}><div class="grow"><div>${t.name}</div><div class="s">${dateRange(t.start, t.end)}</div></div></div>`,
           )}</div>`
         : nothing}`,
     el,

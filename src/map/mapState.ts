@@ -44,6 +44,8 @@ export const M = {
   mv: 0,
   rt: undefined as ReturnType<typeof setTimeout> | undefined,
   view: { mode: 'regions' as ViewMode, tiers: new Set<Status>(VIEW_TIERS), color: 'travels' as ColorMode, /** National Parks mode: territories and emblems. */ parks: false },
+  /** A trip's route being shown (not saved). */
+  route: null as { tripId: string; name: string; stops: { lon: number; lat: number; approx: boolean }[] } | null,
   C: {} as Colors,
   zoom: null as d3.ZoomBehavior<HTMLCanvasElement, unknown> | null,
   ctx: null as CanvasRenderingContext2D | null,

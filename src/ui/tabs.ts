@@ -53,7 +53,8 @@ export function goSub(t: string, s: string) {
 export function renderTab() {
   // Browser history and bookmarks say which page it is.
   const place = tab === 'places' && sub ? S.places.find((p) => p.id === sub)?.name : '';
-  document.title = (place || TABS.find((t) => t[0] === tab)![1]) + ' · Wayfarer';
+  const trip = tab === 'trips' && sub ? S.trips.find((t) => t.id === sub)?.name : '';
+  document.title = (place || trip || TABS.find((t) => t[0] === tab)![1]) + ' · Wayfarer';
   if (tab === 'places') renderPlaces();
   else if (tab === 'log') renderLog();
   else if (tab === 'trips') renderTrips();

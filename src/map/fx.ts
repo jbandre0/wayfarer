@@ -9,6 +9,7 @@ import { drawBanner, drawFrame, drawRose, drawSerpent, drawShip, flagImage, type
 import { Geo, type GFeature } from './geo';
 import { M } from './mapState';
 import { drawEmblems } from './parkLayer';
+import { drawRoute } from './route';
 import { P, ROSES } from './render';
 
 const TAU = Math.PI * 2;
@@ -253,7 +254,7 @@ function drawFx(dt: number) {
 
   // Your places as pins.
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  for (const p of S.places) {
+  for (const p of M.route ? [] : S.places) {
     if (p.lon == null || p.lat == null) continue;
     if (M.view.parks && p.parkCode) continue; // the park's emblem stands for it
     if (p.tier && !M.view.tiers.has(p.tier)) continue;
@@ -280,6 +281,7 @@ function drawFx(dt: number) {
       g.fillText(p.name, x + 8, y + 4);
     }
   }
+  drawRoute(g, T);
   if (M.sel.pt) {
     const q = M.proj!(M.sel.pt);
     if (q) {

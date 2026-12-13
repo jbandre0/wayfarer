@@ -12,7 +12,7 @@ import { toast } from '../ui/toast';
 import { $ } from '../utils/dom';
 import { days, fmtDate, overall } from '../utils/format';
 import { openPlace } from './place';
-import { tripModal } from './trips';
+import { openTrip } from './trip';
 
 const monthName = (m: number) => new Date(2000, m - 1, 1).toLocaleString(undefined, { month: 'long' });
 const plural = (n: number, one: string, many = one + 's') => `${n} ${n === 1 ? one : many}`;
@@ -85,7 +85,7 @@ export function renderReview(year: string) {
               ? sec('Trips', r.trips.map((t) => {
                   const d = days(t.start, t.end);
                   const route = (t.placeIds || []).map(placeName).filter(Boolean).slice(0, 5).join(' → ');
-                  return html`<div class="vrow" role="button" tabindex="0" @click=${() => tripModal(t)}><div class="grow"><div>${t.name}</div><div class="s">${fmtDate(t.start)}${t.end ? ' to ' + fmtDate(t.end) : ''}${d ? ' · ' + plural(d, 'day') : ''}${route ? ' · ' + route : ''}</div></div></div>`;
+                  return html`<div class="vrow" role="button" tabindex="0" @click=${() => openTrip(t.id)}><div class="grow"><div>${t.name}</div><div class="s">${fmtDate(t.start)}${t.end ? ' to ' + fmtDate(t.end) : ''}${d ? ' · ' + plural(d, 'day') : ''}${route ? ' · ' + route : ''}</div></div></div>`;
                 }))
               : nothing}
             ${r.lived.length

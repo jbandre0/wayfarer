@@ -7,7 +7,7 @@ import { $ } from '../utils/dom';
 import { fmtDate } from '../utils/format';
 import { expModal } from '../views/log';
 import { openPlace } from '../views/place';
-import { tripModal } from '../views/trips';
+import { openTrip } from '../views/trip';
 import { closeModal, modal } from './modal';
 
 function open(h: Hit) {
@@ -15,7 +15,10 @@ function open(h: Hit) {
     closeModal();
     openPlace(h.item.id);
   } else if (h.kind === 'exp') expModal(h.item);
-  else tripModal(h.item);
+  else {
+    closeModal();
+    openTrip(h.item.id);
+  }
 }
 
 function row(h: Hit) {

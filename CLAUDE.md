@@ -180,6 +180,13 @@ countries/regions are those never visited, by a dated visit, in an earlier year.
 stops of that year's trips ("about", only for places with coordinates). Share uses the share sheet, then the clipboard,
 then a box with the text selected. `ui/bars.ts` holds the shared `hbars`/`sec`. Spend per currency is shown there too (see Costs).
 
+## Trip page and route
+A trip card (and search, place pages, Year in review) opens `#trips/<id>` (`views/trip.ts`): read-only, with "Edit trip" for
+the form. `tripWhen`/`tripDays` (`state/trips.ts`, tested) give the countdown ("In 12 days", "Day 3 of 10").
+"Show route on map" (`views/route.ts`) sets `M.route` (not saved): `map/route.ts` draws it on the moving layer, `#parkbar`
+shows the route bar instead of the parks bar, and other place pins are hidden. A place without coordinates is put at its
+region, else its capital ("placed roughly"). `state/route.ts` (pure, tested) takes hops across the date line the short way.
+
 ## Costs
 A trip has one total (`cost`) and a `currency` (picked from `CURRENCIES`). `state/costs.ts` (pure, tested): `tripCost`,
 `spendByCurrency` (never converted or mixed: Stats and Year in review show one tile per currency). Budgets by category and

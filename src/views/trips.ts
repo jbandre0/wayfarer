@@ -13,10 +13,14 @@ import { days, fmtDate, splitTags, todayStr, uid } from '../utils/format';
 import { ICONS } from '../ui/icons';
 import { cleanLink, LINK_ERROR, linkLabel, safeHref } from '../utils/links';
 import { money, tripCost } from '../state/costs';
-import { splitTrips } from '../state/trips';
+import { splitTrips, tripWhen } from '../state/trips';
+import { go, route } from '../ui/tabs';
+import { openTrip, renderTripPage } from './trip';
 import { currencyOptions } from '../ui/currency';
 
 export function renderTrips() {
+  const r = route();
+  if (r.tab === 'trips' && r.sub) return renderTripPage(r.sub);
   const { upcoming, past } = splitTrips(S.trips, todayStr());
   const list = [...upcoming, ...past];
   render(
@@ -30,8 +34,9 @@ export function renderTrips() {
       const when = fmtDate(t.start) + (t.end ? ' to ' + fmtDate(t.end) : '') + (d ? ' · ' + d + ' day' + (d > 1 ? 's' : '') : '');
       const album = safeHref(t.photoUrl);
       const c = tripCost(t);
+      const soon = tripWhen(t, todayStr());
       const route = names.length ? names.slice(0, 4).join(' → ') + (names.length > 4 ? ' +' + (names.length - 4) : '') : '';
-      return html`${head ? html`<div class="grp">${head}</div>` : nothing}<div class="card" role="button" tabindex="0" @click=${() => tripModal(S.trips.find((x) => x.id === t.id))}><div class="grow"><div class="t">${t.name}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
+      return html`${head ? html`<div class="grp">${head}</div>` : nothing}<div class="card" role="button" tabindex="0" @click=${() => openTrip(t.id)}><div class="grow"><div class="t">${t.name}${soon ? html` <span class="pill soon">${soon}</span>` : nothing}</div><div class="s">${when}</div>${route ? html`<div class="s route">${route}</div>` : nothing}${
         album ? html`<a class="albumlink" href=${album} target="_blank" rel="noopener noreferrer" @click=${(e: Event) => e.stopPropagation()}>${ICONS.photos}${linkLabel(album)}</a>` : nothing
       }</div>${
         c.actual
@@ -81,6 +86,7 @@ export function tripModal(existing?: Trip | null) {
         del.onclick = () => {
             removeWithUndo('trips', t.id, 'Trip');
             closeModal();
+            if (route().sub === t.id) go('trips');
           };
       }
       g('tsave').onclick = () => {
@@ -101,6 +107,7 @@ export function tripModal(existing?: Trip | null) {
         upsert('trips', t);
         const logged = itin.saveVisits(t);
         closeModal();
+        if (isNew) openTrip(t.id);
         toast('Saved ' + n + (logged ? ' · ' + logged + ' visit' + (logged > 1 ? 's' : '') + ' logged' : ''));
       };
     },
