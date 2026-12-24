@@ -264,6 +264,15 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .tcard[data-side=right] .tarrow{display:block;right:-7px;top:calc(var(--at) - 7px);transform:rotate(225deg)}
 .tcard[data-side=top] .tarrow{display:block;top:-7px;left:calc(var(--at) - 7px);transform:rotate(135deg)}
 .tcard[data-side=bottom] .tarrow{display:block;bottom:-7px;left:calc(var(--at) - 7px);transform:rotate(-45deg)}
+/* The "Keep it on your Home Screen" step: a wider box with the steps in pictures */
+.tcard.wide{width:min(400px,calc(100vw - 20px))}
+.tshots{counter-reset:tshot;list-style:none;display:flex;flex-direction:column;gap:12px;margin:6px 0 10px;padding:10px 2px;max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tshots li{counter-increment:tshot;display:grid;grid-template-columns:20px 1fr;gap:5px 8px;align-items:start}
+.tshots li::before{content:counter(tshot) ".";font-family:var(--display);font-size:16px;color:var(--ink-2);line-height:1.35}
+.tcard .tshots p{margin:0;font-size:15px;line-height:1.35}
+.tpic{grid-column:2;position:relative;display:block;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}
+.tpic img{display:block;width:100%;height:auto}
+.tring{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--accent);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
 /* ---- Rank ---- */
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}

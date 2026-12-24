@@ -155,7 +155,12 @@ It opens on every app start until it is skipped, or "Don't show this again" is t
 localStorage `detour.tour.<uid>` (`detour.tour.local` in Local mode). Replay: Settings > "Take the tour". It waits for the
 first sync (8 s at most) and stands aside while `#modal` is open, so it never covers the "save this device's data?" question.
 Steps are in `STEPS`; their targets are `data-tour` attributes or ids. If you move or rename one of those buttons, update
-the step (a step whose target is missing just shows a centred box).
+the step (a step whose target is missing just shows a centred box). A step with a `when` is left out where it says no, and
+`steps` (what this device gets) is fixed when the tour opens, so "n of m" stays right. The last step, "Keep it on your Home
+Screen", is one of those: `canAddToHome()` (`utils/install.ts`, pure `iosWeb` is tested) shows it only on an iPhone or iPad
+browser that is not already a home-screen app, because its pictures are iPhone Safari's own menus
+(`public/img/install/*.jpg`, cropped from Yasin's screenshots; the ring on the first one is drawn in CSS from `ring`, as a
+fraction of the picture, so re-cropping that file means moving it).
 
 ## Food tried
 A dish is an `Experience` with `cat: 'Food'`, not a new table: title = the dish, `score` ("Details") = where you had it,

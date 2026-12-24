@@ -6,6 +6,18 @@ import { $, $$ } from '../utils/dom';
 import { ICONS } from './icons';
 import { go, goSub, route } from './tabs';
 import { placeCard, union, type Box } from './tourPlace';
+import { canAddToHome } from '../utils/install';
+
+/** One picture in a step that shows a sequence (how to add the app to the home screen). */
+interface Shot {
+  /** File under public/img/install/. */
+  img: string;
+  /** What to do in that picture. */
+  cap: string;
+  alt: string;
+  /** Where to draw a ring on the picture, as a fraction of its width and height. */
+  ring?: { x: number; y: number };
+}
 
 interface Step {
   tab: string;
@@ -13,6 +25,9 @@ interface Step {
   target?: string;
   title: string;
   text: string;
+  shots?: Shot[];
+  /** Left out of the tour when this says no (checked once, when the tour opens). */
+  when?: () => boolean;
 }
 
 const STEPS: Step[] = [
@@ -28,9 +43,25 @@ const STEPS: Step[] = [
   { tab: 'stats', target: '#qadd', title: 'Add from anywhere', text: "A place, a visit, a dish or an experience, from any screen. \"I'm here now\" finds where you are and marks it for today." },
   { tab: 'stats', target: '#gsearch', title: 'Search everything', text: 'Find any place, experience or trip from anywhere. On a keyboard, just press /.' },
   { tab: 'config', target: '[data-tour="backup"]', title: 'Backups and settings', text: 'Download a copy of your data now and then. Your rating traits and currency are here too, and you can take this tour again.' },
+  {
+    tab: 'config',
+    title: 'Keep it on your Home Screen',
+    text: 'Add Wayfarer to your Home Screen and it opens like any other app: full screen, signed in, and working with no connection.',
+    when: canAddToHome,
+    shots: [
+      { img: '1-menu.jpg', cap: 'In Safari, tap the menu beside the address.', alt: "Safari's address bar, with the menu button to the left of the address", ring: { x: 0.283, y: 0.427 } },
+      { img: '2-share.jpg', cap: 'Tap Share.', alt: "Safari's page menu, with Share in the middle" },
+      { img: '3-add.jpg', cap: 'Scroll down the share sheet and tap "Add to Home Screen".', alt: 'The share sheet, with "Add to Home Screen" below "Find on Page"' },
+      { img: '4-confirm.jpg', cap: 'Leave "Open as Web App" on, then tap Add.', alt: 'The "Add to Home Screen" box, with the name Wayfarer and the Add button at the top right' },
+      { img: '5-home.jpg', cap: 'Wayfarer is on your Home Screen. Open it from there from now on.', alt: 'A Home Screen with the Wayfarer icon' },
+    ],
+  },
 ];
 
 const PAD = 6;
+const SHOTS = import.meta.env.BASE_URL + 'img/install/';
+/** The steps this device gets: STEPS without the ones their `when` turns down. Fixed while the tour is open. */
+let steps: Step[] = STEPS;
 let key = 'detour.tour.local';
 let open = false;
 let step = 0;
@@ -69,6 +100,7 @@ export function autoTour() {
 export function startTour() {
   if (open) return;
   open = true;
+  steps = STEPS.filter((s) => !s.when || s.when());
   step = 0;
   scrolled = -1;
   hide = hidden();
@@ -109,23 +141,30 @@ function skip() {
 function move(by: number) {
   const next = step + by;
   if (next < 0) return;
-  if (next >= STEPS.length) return endTour();
+  if (next >= steps.length) return endTour();
   step = next;
   show();
 }
 
 function show() {
-  const s = STEPS[step];
+  const s = steps[step];
   if (route().tab !== s.tab || route().sub) go(s.tab);
-  const last = step === STEPS.length - 1;
+  const last = step === steps.length - 1;
   render(
     html`<div class="tshade"></div>
       <div class="thole"></div>
-      <div class="tcard slip" role="dialog" aria-modal="true" aria-labelledby="ttitle">
+      <div class="tcard slip ${s.shots ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="ttitle">
         <i class="tarrow"></i>
         <div class="thead"><span class="medal" aria-hidden="true">${ICONS[s.tab]}</span><h2 id="ttitle">${s.title}</h2></div>
         <p aria-live="polite">${s.text}</p>
-        <div class="tstep">${step + 1} of ${STEPS.length}</div>
+        ${s.shots ? html`<ol class="tshots">${s.shots.map((sh) => html`<li>
+          <p>${sh.cap}</p>
+          <span class="tpic">
+            <img src=${SHOTS + sh.img} alt=${sh.alt} loading="lazy">
+            ${sh.ring ? html`<i class="tring" style="left:${sh.ring.x * 100}%;top:${sh.ring.y * 100}%"></i>` : ''}
+          </span>
+        </li>`)}</ol>` : ''}
+        <div class="tstep">${step + 1} of ${steps.length}</div>
         <label class="thide"><input type="checkbox" .checked=${live(hide)} @change=${(e: Event) => { hide = (e.target as HTMLInputElement).checked; }}> Don't show this again</label>
         <div class="tacts">
           ${last ? '' : html`<button class="btn ghost sm" @click=${skip}>Skip tour</button>`}
@@ -153,7 +192,7 @@ function follow() {
   root.hidden = aside;
   block(!aside);
   if (aside) return;
-  const s = STEPS[step];
+  const s = steps[step];
   let [els, boxes] = s.target ? visibleBoxes(s.target) : [[], []];
   if (els.length && scrolled !== step) {
     scrolled = step;
