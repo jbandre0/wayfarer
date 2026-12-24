@@ -154,6 +154,9 @@ place form all need them.
 It opens on every app start until it is skipped, or "Don't show this again" is ticked when it closes, stored per device and account in
 localStorage `detour.tour.<uid>` (`detour.tour.local` in Local mode). Replay: Settings > "Take the tour". It waits for the
 first sync (8 s at most) and stands aside while `#modal` is open, so it never covers the "save this device's data?" question.
+Every step shows a picture of that part of the app with made-up travels in it (`public/img/tour/*.jpg`, ~400 KB,
+in the offline copy): screenshots, so they go stale. `docs/TOUR-SHOTS.md` is the recipe, `scripts/tour-demo.json` the
+invented data they are taken from.
 Steps are in `STEPS`; their targets are `data-tour` attributes or ids. If you move or rename one of those buttons, update
 the step (a step whose target is missing just shows a centred box). A step with a `when` is left out where it says no, and
 `steps` (what this device gets) is fixed when the tour opens, so "n of m" stays right. The last step, "Keep it on your Home

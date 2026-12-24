@@ -272,6 +272,9 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--brass-d);outline
 .tcard .tshots p{margin:0;font-size:15px;line-height:1.35}
 .tpic{grid-column:2;position:relative;display:block;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#fff}
 .tpic img{display:block;width:100%;height:auto}
+/* A step's own picture of that part of the app (public/img/tour) */
+.tcard>.tpic{margin:2px 0 10px}
+.tcard>.tpic img{max-height:min(44vh,300px);object-fit:cover;object-position:top}
 .tring{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid var(--accent);box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 
 /* ---- Rank ---- */

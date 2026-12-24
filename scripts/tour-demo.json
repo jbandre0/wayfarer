@@ -1,0 +1,69 @@
+{
+  "app": "detour",
+  "version": 2,
+  "exported": "2026-12-24T00:00:00Z",
+  "_note": "Invented data for the tour's screenshots (docs/TOUR-SHOTS.md). Nobody's real travels.",
+  "places": [
+    { "id": "d1", "type": "place", "name": "Stockholm", "country": "SWE", "regionKey": "SE-AB", "regionName": "Stockholm", "lon": 18.07, "lat": 59.33, "tier": "live", "firstVisit": "2021-09-01", "lastVisit": "2026-06-14", "nights": 3, "years": 2, "months": 6, "ratings": { "food": 8, "walk": 9, "scenery": 9, "vibes": 8, "value": 5, "safety": 9, "people": 7, "lang": 9, "return": 10 }, "notes": "Lived here through two winters. The light comes back in March and the whole city goes outside.", "tags": ["city", "winter", "home"], "elo": 1612, "matches": 6 },
+    { "id": "d2", "type": "place", "name": "Kyoto", "country": "JPN", "regionKey": "", "regionName": "", "lon": 135.77, "lat": 35.01, "tier": "stay", "firstVisit": "2026-04-02", "lastVisit": "2026-04-08", "nights": 6, "ratings": { "food": 10, "walk": 8, "scenery": 10, "vibes": 10, "value": 7, "safety": 10, "people": 8, "lang": 4, "return": 10 }, "notes": "Rented a bicycle and got lost on purpose every afternoon.", "tags": ["temples", "spring"], "elo": 1648, "matches": 6 },
+    { "id": "d3", "type": "place", "name": "Lisbon", "country": "PRT", "regionKey": "", "regionName": "", "lon": -9.14, "lat": 38.72, "tier": "stay", "firstVisit": "2025-05-11", "lastVisit": "2025-05-15", "nights": 4, "ratings": { "food": 9, "walk": 6, "scenery": 8, "vibes": 9, "value": 8, "safety": 8, "people": 9, "lang": 6, "return": 8 }, "notes": "All hills. Worth it for the view at the top of every one.", "tags": ["coast", "food"], "elo": 1564, "matches": 5 },
+    { "id": "d4", "type": "place", "name": "Zion National Park", "country": "USA", "regionKey": "US-UT", "regionName": "Utah", "lon": -113.03, "lat": 37.3, "tier": "stay", "firstVisit": "2024-10-05", "lastVisit": "2024-10-07", "nights": 2, "ratings": { "np_hiking": 10, "np_wildlife": 6, "np_scenery": 10, "np_unique": 9, "np_quiet": 4, "np_facilities": 8, "np_return": 9 }, "notes": "Walked up the Narrows in October, water at knee height and freezing.", "tags": ["desert", "hiking"], "elo": 1588, "matches": 4, "parkCode": "zion" },
+    { "id": "d5", "type": "place", "name": "Yosemite National Park", "country": "USA", "regionKey": "US-CA", "regionName": "California", "lon": -119.54, "lat": 37.87, "tier": "day", "firstVisit": "2024-10-11", "lastVisit": "2024-10-11", "nights": "", "ratings": { "np_hiking": 9, "np_wildlife": 7, "np_scenery": 10, "np_unique": 10, "np_quiet": 3, "np_facilities": 7, "np_return": 10 }, "notes": "One long day in the valley. Not enough.", "tags": ["hiking"], "elo": 1572, "matches": 3, "parkCode": "yose" },
+    { "id": "d6", "type": "place", "name": "Reykjavík", "country": "ISL", "regionKey": "", "regionName": "", "lon": -21.94, "lat": 64.15, "tier": "layover", "firstVisit": "2025-10-02", "lastVisit": "2025-10-03", "nights": 1, "ratings": { "food": 7, "walk": 8, "scenery": 9, "vibes": 7, "value": 3, "safety": 10, "people": 8, "lang": 8, "return": 7 }, "notes": "A night between flights. Enough for a swim and a hot dog.", "tags": ["stopover"], "elo": 1497, "matches": 3 },
+    { "id": "d7", "type": "place", "name": "Copenhagen", "country": "DNK", "regionKey": "", "regionName": "", "lon": 12.57, "lat": 55.68, "tier": "day", "firstVisit": "2022-06-18", "lastVisit": "2022-06-18", "nights": "", "ratings": { "food": 8, "walk": 10, "scenery": 7, "vibes": 8, "value": 4, "safety": 9, "people": 7, "lang": 8, "return": 8 }, "notes": "Over the bridge from Malmö for the day.", "tags": ["city", "cycling"], "elo": 1531, "matches": 4 },
+    { "id": "d8", "type": "place", "name": "New York", "country": "USA", "regionKey": "US-NY", "regionName": "New York", "lon": -74.01, "lat": 40.71, "tier": "stay", "firstVisit": "2023-11-20", "lastVisit": "2023-11-24", "nights": 4, "ratings": { "food": 9, "walk": 9, "scenery": 7, "vibes": 9, "value": 3, "safety": 6, "people": 8, "lang": 10, "return": 8 }, "notes": "Thanksgiving with friends of friends.", "tags": ["city"], "elo": 1545, "matches": 5 },
+    { "id": "d9", "type": "place", "name": "Hội An", "country": "VNM", "regionKey": "", "regionName": "", "lon": 108.34, "lat": 15.88, "tier": "want", "wishlist": true, "firstVisit": "", "lastVisit": "", "nights": "", "ratings": {}, "notes": "Lanterns, tailors, and the cooking class everyone talks about.", "tags": ["food"], "elo": 1500, "matches": 0, "bucketPriority": 1, "targetYear": 2027, "learnLanguage": "Vietnamese" },
+    { "id": "d10", "type": "place", "name": "El Chaltén", "country": "ARG", "regionKey": "", "regionName": "", "lon": -72.89, "lat": -49.33, "tier": "want", "wishlist": true, "firstVisit": "", "lastVisit": "", "nights": "", "ratings": {}, "notes": "Walk to Laguna de los Tres on a clear morning.", "tags": ["hiking", "mountains"], "elo": 1500, "matches": 0, "bucketPriority": 2, "targetYear": 2028, "learnLanguage": "Spanish" },
+    { "id": "d11", "type": "place", "name": "Marrakesh", "country": "MAR", "regionKey": "", "regionName": "", "lon": -7.98, "lat": 31.63, "tier": "want", "wishlist": true, "firstVisit": "", "lastVisit": "", "nights": "", "ratings": {}, "notes": "", "tags": ["markets"], "elo": 1500, "matches": 0, "bucketPriority": 3, "targetYear": 0, "learnLanguage": "Arabic" },
+    { "id": "d12", "type": "place", "name": "Banff", "country": "CAN", "regionKey": "", "regionName": "", "lon": -115.57, "lat": 51.18, "tier": "stay", "firstVisit": "2022-08-03", "lastVisit": "2022-08-09", "nights": 6, "ratings": { "food": 6, "walk": 7, "scenery": 10, "vibes": 7, "value": 5, "safety": 9, "people": 8, "lang": 10, "return": 9 }, "notes": "Saw an elk from the kitchen window.", "tags": ["mountains", "hiking"], "elo": 1583, "matches": 4 },
+    { "id": "d13", "type": "place", "name": "Grand Canyon National Park", "country": "USA", "regionKey": "US-AZ", "regionName": "Arizona", "lon": -112.14, "lat": 36.06, "tier": "want", "wishlist": true, "firstVisit": "", "lastVisit": "", "nights": "", "ratings": {}, "notes": "", "tags": [], "elo": 1500, "matches": 0, "parkCode": "grca", "bucketPriority": 2, "targetYear": 2027 }
+  ],
+  "visits": [
+    { "id": "v1", "type": "visit", "placeId": "d1", "tripId": "", "tier": "live", "start": "2021-09-01", "end": "2024-03-01", "nights": "", "monthsLived": 30, "notes": "Two and a half years, one flat, three bicycles." },
+    { "id": "v2", "type": "visit", "placeId": "d1", "tripId": "", "tier": "stay", "start": "2026-06-11", "end": "2026-06-14", "nights": 3, "monthsLived": "", "notes": "Back for midsummer.", "photoUrl": "https://photos.app.goo.gl/example-stockholm" },
+    { "id": "v3", "type": "visit", "placeId": "d2", "tripId": "t1", "tier": "stay", "start": "2026-04-02", "end": "2026-04-08", "nights": 6, "monthsLived": "", "notes": "Cherry blossom, two days late and all the better for it.", "photoUrl": "https://photos.app.goo.gl/example-kyoto" },
+    { "id": "v4", "type": "visit", "placeId": "d3", "tripId": "", "tier": "stay", "start": "2025-05-11", "end": "2025-05-15", "nights": 4, "monthsLived": "", "notes": "" },
+    { "id": "v5", "type": "visit", "placeId": "d4", "tripId": "t2", "tier": "stay", "start": "2024-10-05", "end": "2024-10-07", "nights": 2, "monthsLived": "", "notes": "" },
+    { "id": "v6", "type": "visit", "placeId": "d5", "tripId": "t2", "tier": "day", "start": "2024-10-11", "end": "2024-10-11", "nights": "", "monthsLived": "", "notes": "" },
+    { "id": "v7", "type": "visit", "placeId": "d6", "tripId": "", "tier": "layover", "start": "2025-10-02", "end": "2025-10-03", "nights": 1, "monthsLived": "", "notes": "" },
+    { "id": "v8", "type": "visit", "placeId": "d7", "tripId": "", "tier": "day", "start": "2022-06-18", "end": "2022-06-18", "nights": "", "monthsLived": "", "notes": "" },
+    { "id": "v9", "type": "visit", "placeId": "d8", "tripId": "", "tier": "stay", "start": "2023-11-20", "end": "2023-11-24", "nights": 4, "monthsLived": "", "notes": "" },
+    { "id": "v10", "type": "visit", "placeId": "d12", "tripId": "", "tier": "stay", "start": "2022-08-03", "end": "2022-08-09", "nights": 6, "monthsLived": "", "notes": "" }
+  ],
+  "exps": [
+    { "id": "e1", "type": "exp", "title": "Standing sushi at the market", "cat": "Food", "placeId": "d2", "date": "2026-04-03", "time": "11:30", "rating": 10, "score": "Nishiki market", "notes": "Ten minutes, no chairs, best meal of the year.", "tags": ["local"] },
+    { "id": "e2", "type": "exp", "title": "Pastéis de nata, warm", "cat": "Food", "placeId": "d3", "date": "2025-05-12", "time": "", "rating": 9, "score": "A bakery in Belém", "notes": "", "tags": ["local"] },
+    { "id": "e3", "type": "exp", "title": "Kanelbulle and bad coffee", "cat": "Food", "placeId": "d1", "date": "2026-06-12", "time": "15:00", "rating": 7, "score": "Café near Odenplan", "notes": "", "tags": [] },
+    { "id": "e4", "type": "exp", "title": "The Narrows, knee deep", "cat": "Hike", "placeId": "d4", "date": "2024-10-06", "time": "08:00", "rating": 10, "score": "9 miles", "notes": "Cold enough to stop feeling my feet by the turn-around.", "tags": ["water", "canyon"] },
+    { "id": "e5", "type": "exp", "title": "Fushimi Inari before sunrise", "cat": "Sacred site", "placeId": "d2", "date": "2026-04-05", "time": "05:20", "rating": 10, "score": "", "notes": "Empty for the first hour. Then not.", "tags": ["early"] },
+    { "id": "e6", "type": "exp", "title": "Bus driver who waited", "cat": "People", "placeId": "d6", "date": "2025-10-02", "time": "", "rating": 8, "score": "", "notes": "Saw us running and held the door. Small thing, whole day better.", "tags": [] },
+    { "id": "e7", "type": "exp", "title": "Vasa Museum", "cat": "Museum", "placeId": "d1", "date": "2026-06-13", "time": "10:00", "rating": 9, "score": "", "notes": "A ship that sank after 1,300 metres, and a museum built round it.", "tags": [] }
+  ],
+  "trips": [
+    { "id": "t1", "type": "trip", "name": "Japan in spring", "start": "2026-03-30", "end": "2026-04-10", "placeIds": ["d2"], "transport": "Flights and the Shinkansen", "cost": 3250, "currency": "USD", "languages": ["Japanese"], "words": "", "notes": "Twelve days, one rucksack. Trains on time to the second, and nobody in a hurry.", "photoUrl": "https://photos.app.goo.gl/example-japan" },
+    { "id": "t2", "type": "trip", "name": "Utah and California parks", "start": "2024-10-03", "end": "2024-10-13", "placeIds": ["d4", "d5"], "transport": "Hire car", "cost": 1890, "currency": "USD", "languages": [], "words": "", "notes": "Two parks, 900 miles, a boot full of dust." },
+    { "id": "t3", "type": "trip", "name": "Vietnam, February", "start": "2027-02-10", "end": "2027-02-24", "placeIds": ["d9"], "transport": "Flights, then trains north to south", "cost": 2400, "currency": "USD", "languages": ["Vietnamese"], "words": "", "notes": "Booked. Two weeks, Hội An in the middle of it." }
+  ],
+  "marks": {
+    "id": "marks",
+    "type": "marks",
+    "countries": { "SWE": "live", "JPN": "stay", "PRT": "stay", "USA": "stay", "ISL": "layover", "DNK": "day", "CAN": "stay", "NOR": "stay", "DEU": "day", "GBR": "stay", "ESP": "day", "MEX": "stay", "THA": "stay" },
+    "regions": { "SE-AB": "live", "US-UT": "stay", "US-CA": "stay", "US-NY": "stay", "US-AZ": "day", "CA-AB": "stay" }
+  },
+  "cfg": {
+    "id": "cfg",
+    "type": "cfg",
+    "currency": "USD",
+    "axes": [
+      { "id": "food", "name": "Food" },
+      { "id": "walk", "name": "Walkability" },
+      { "id": "scenery", "name": "Scenery" },
+      { "id": "vibes", "name": "Vibes" },
+      { "id": "value", "name": "Value for money" },
+      { "id": "safety", "name": "Felt safe" },
+      { "id": "people", "name": "People" },
+      { "id": "lang", "name": "Language ease" },
+      { "id": "return", "name": "Would return" }
+    ]
+  }
+}

@@ -25,24 +25,28 @@ interface Step {
   target?: string;
   title: string;
   text: string;
+  /** A picture of this part of the app with some made-up travels in it, from public/img/tour/ (docs/TOUR-SHOTS.md). */
+  pic?: string;
+  /** What that picture shows, for screen readers. */
+  alt?: string;
   shots?: Shot[];
   /** Left out of the tour when this says no (checked once, when the tour opens). */
   when?: () => boolean;
 }
 
 const STEPS: Step[] = [
-  { tab: 'map', title: 'Welcome to Wayfarer', text: 'Your own chart of where you have been, where you want to go and what happened there. Here is a quick walk round.' },
-  { tab: 'map', target: '#dial', title: 'The dial', text: 'The number is how many countries you have been to. The plaque below it (tap the dial if it is closed) switches between Atlas and My travels colours, Regions and Countries, and which kinds of visit are shown.' },
-  { tab: 'map', target: '#msearch, #zfind', title: 'Find a country', text: 'Search for a country or province to jump to it, or just click it on the chart. Its ledger opens, where you can mark it or add a place there.' },
-  { tab: 'map', target: '#zparks', title: 'National parks', text: 'Shows the 63 U.S. national parks on the map. Each has its own territory, which fills in once you have visited.' },
-  { tab: 'places', target: '[data-tour="add-place"]', title: 'Places', text: 'Add a city, a town or any spot. Then open it and add visits: a layover, a day trip, a stay or time lived there. Its status comes from your visits.' },
-  { tab: 'places', target: '[data-tour="place-lists"]', title: 'Bucket list, parks and rank', text: 'Plan the places you want to go, tick off national parks, and rank favourites by picking between two at a time.' },
-  { tab: 'log', target: '[data-tour="add-exp"]', title: 'Log', text: 'Record things you did: a great meal, a hike, a stranger who changed your day.' },
-  { tab: 'trips', target: '[data-tour="add-trip"]', title: 'Trips', text: 'Group places into a route, with dates, a journal, what it cost, and a link to your photo album.' },
-  { tab: 'stats', target: '[data-tour="nav-stats"]', title: 'Stats', text: 'Your totals. Once you have dated visits, your Year in review is at the top.' },
-  { tab: 'stats', target: '#qadd', title: 'Add from anywhere', text: "A place, a visit, a dish or an experience, from any screen. \"I'm here now\" finds where you are and marks it for today." },
-  { tab: 'stats', target: '#gsearch', title: 'Search everything', text: 'Find any place, experience or trip from anywhere. On a keyboard, just press /.' },
-  { tab: 'config', target: '[data-tour="backup"]', title: 'Backups and settings', text: 'Download a copy of your data now and then. Your rating traits and currency are here too, and you can take this tour again.' },
+  { tab: 'map', title: 'Welcome to Wayfarer', text: 'Your own chart of where you have been, where you want to go and what happened there. Here is a quick walk round.', pic: 'map.jpg', alt: 'The chart of the world with visited countries washed in colour and a pin on every place' },
+  { tab: 'map', target: '#dial', title: 'The dial', text: 'The number is how many countries you have been to. The plaque below it (tap the dial if it is closed) switches between Atlas and My travels colours, Regions and Countries, and which kinds of visit are shown.', pic: 'dial.jpg', alt: 'The brass dial reading 13, and the plaque under it with the colouring and visit-kind buttons' },
+  { tab: 'map', target: '#msearch, #zfind', title: 'Find a country', text: 'Search for a country or province to jump to it, or just click it on the chart. Its ledger opens, where you can mark it or add a place there.', pic: 'panel.jpg', alt: "Sweden's ledger: flag, status Lived, 1 place, 2 visits, 3 nights, 2 years 6 months lived" },
+  { tab: 'map', target: '#zparks', title: 'National parks', text: 'Shows the 63 U.S. national parks on the map. Each has its own territory, which fills in once you have visited.', pic: 'parks.jpg', alt: "The south-western United States, a park emblem in each park's own territory, visited ones washed green" },
+  { tab: 'places', target: '[data-tour="add-place"]', title: 'Places', text: 'Add a city, a town or any spot. Then open it and add visits: a layover, a day trip, a stay or time lived there. Its status comes from your visits.', pic: 'places.jpg', alt: 'Place cards for Stockholm, Kyoto and Reykjavík with their rating, last date, visits and status' },
+  { tab: 'places', target: '[data-tour="place-lists"]', title: 'Bucket list, parks and rank', text: 'Plan the places you want to go, tick off national parks, and rank favourites by picking between two at a time.', pic: 'bucket.jpg', alt: 'The bucket list planner: Hội An under 2027, with a priority, a target year and a language to learn' },
+  { tab: 'log', target: '[data-tour="add-exp"]', title: 'Log', text: 'Record things you did: a great meal, a hike, a stranger who changed your day.', pic: 'log.jpg', alt: 'Log entries grouped by month, each with its category, place, date and rating' },
+  { tab: 'trips', target: '[data-tour="add-trip"]', title: 'Trips', text: 'Group places into a route, with dates, a journal, what it cost, and a link to your photo album.', pic: 'trips.jpg', alt: 'The trips list: an upcoming trip to Vietnam, and past trips with their cost and photo album' },
+  { tab: 'stats', target: '[data-tour="nav-stats"]', title: 'Stats', text: 'Your totals. Once you have dated visits, your Year in review is at the top.', pic: 'stats.jpg', alt: 'Stat tiles: places visited, visits, nights away, experiences logged, trips, days on the road and what you spent' },
+  { tab: 'stats', target: '#qadd', title: 'Add from anywhere', text: "A place, a visit, a dish or an experience, from any screen. \"I'm here now\" finds where you are and marks it for today.", pic: 'add.jpg', alt: "The Add sheet: I'm here now, Place, Visit and Food" },
+  { tab: 'stats', target: '#gsearch', title: 'Search everything', text: 'Find any place, experience or trip from anywhere. On a keyboard, just press /.', pic: 'search.jpg', alt: 'A search for “japan” that found the place Kyoto and the trip Japan in spring' },
+  { tab: 'config', target: '[data-tour="backup"]', title: 'Backups and settings', text: 'Download a copy of your data now and then. Your rating traits and currency are here too, and you can take this tour again.', pic: 'backup.jpg', alt: 'The Backup part of Settings, with Download backup, Copy JSON and Restore from file' },
   {
     tab: 'config',
     title: 'Keep it on your Home Screen',
@@ -60,6 +64,7 @@ const STEPS: Step[] = [
 
 const PAD = 6;
 const SHOTS = import.meta.env.BASE_URL + 'img/install/';
+const PICS = import.meta.env.BASE_URL + 'img/tour/';
 /** The steps this device gets: STEPS without the ones their `when` turns down. Fixed while the tour is open. */
 let steps: Step[] = STEPS;
 let key = 'detour.tour.local';
@@ -157,6 +162,7 @@ function show() {
         <i class="tarrow"></i>
         <div class="thead"><span class="medal" aria-hidden="true">${ICONS[s.tab]}</span><h2 id="ttitle">${s.title}</h2></div>
         <p aria-live="polite">${s.text}</p>
+        ${s.pic ? html`<span class="tpic"><img src=${PICS + s.pic} alt=${s.alt ?? ''} loading="lazy"></span>` : ''}
         ${s.shots ? html`<ol class="tshots">${s.shots.map((sh) => html`<li>
           <p>${sh.cap}</p>
           <span class="tpic">
